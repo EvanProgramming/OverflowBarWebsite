@@ -12,7 +12,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: npm ci
       - name: Build static website
         run: npm run build
       - name: Check site and domain
         run: npm test
+      - name: Upload draft preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: overflowbar-website-preview
+          path: dist/
+          include-hidden-files: true
+      - name: Install the browser for preview checks
+        run: npx playwright install --with-deps chromium
+      - name: Verify browser interactions and capture screenshots
+        run: npm run test:browser
+      - name: Upload review screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: overflowbar-redesign-screenshots
+          path: review/

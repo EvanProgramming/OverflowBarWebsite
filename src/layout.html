@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fafaf8">
+  <meta name="theme-color" content="#edf5ff">
   <meta name="msvalidate.01" content="81A771C5089199FEFD8C250C9CAEC4EF">
   <title>{{TITLE}}</title>
   <meta name="description" content="{{DESCRIPTION}}">
@@ -27,10 +27,9 @@
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/app-icon.png">
   <script src="/assets/language.js?v={{LANGUAGE_HASH}}"></script>
-  <link rel="stylesheet" href="/assets/site.css?v={{STYLE_HASH}}">
+  {{BUNDLE}}
   {{PRELOAD}}
   <script type="application/ld+json">{{SCHEMA}}</script>
-  <script src="/assets/site.js?v={{SCRIPT_HASH}}" defer></script>
 </head>
 <body class="{{BODY_CLASS}}">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,18 +41,26 @@
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </defs></svg>
   <header class="site-header">
-    <a class="brand" href="/" aria-label="OverflowBar home"><img src="/assets/app-icon.png" width="34" height="34" alt=""><span>OverflowBar</span></a>
-    <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="/#how-it-works">How it works</a><a href="/install/">Install</a><a href="/help/">Help</a>
-    </nav>
-    {{LANGUAGE_SWITCH}}
-    <a class="nav-download" href="{{DOWNLOAD}}">Download for Mac <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+    <div class="navigation-shell">
+      <a class="brand" href="/" aria-label="OverflowBar home"><img src="/assets/app-icon.png" width="38" height="38" alt=""><span>OverflowBar</span></a>
+      <nav class="main-navigation" aria-label="Main navigation">
+        <a href="/#how-it-works">How it works</a><a href="/install/">Install</a><a href="/help/">Help</a>
+      </nav>
+      {{LANGUAGE_SWITCH}}
+      <div class="nav-download"><span data-glass="download" data-href="{{DOWNLOAD}}"></span></div>
+    </div>
   </header>
   <main id="main">{{CONTENT}}</main>
   <footer class="site-footer">
-    <div class="footer-top"><a class="brand" href="/"><img src="/assets/app-icon.png" width="32" height="32" alt=""><span>OverflowBar</span></a><p>A little more room for your Mac.</p></div>
-    <div class="footer-bottom"><p>Free. Open source. Made for macOS.</p><nav aria-label="Footer"><a href="{{DOWNLOAD}}">Download</a><a href="{{REPOSITORY}}">GitHub</a><a href="/install/">Install &amp; compatibility</a><a href="/help/">Troubleshooting</a><a href="/guides/mac-menu-bar-overflow/">Mac menu bar guide</a><a href="/guides/mac-menu-bar-managers/">Compare managers</a><a href="{{REPOSITORY}}/blob/main/PRIVACY.md">Privacy</a><a href="{{REPOSITORY}}/blob/main/LICENSE">License</a></nav></div>
-    <p class="attribution">OverflowBar is licensed under GPL-3.0. Its native engine includes work from <a href="https://github.com/jordanbaird/Ice">Ice</a> and <a href="https://github.com/thaw-app/Thaw">Thaw</a>. <a href="{{REPOSITORY}}/blob/main/THIRD_PARTY_NOTICES.md">Acknowledgements</a></p>
+    <div class="footer-grid section-shell">
+      <div class="footer-brand"><a class="brand" href="/"><img src="/assets/app-icon.png" width="44" height="44" alt=""><span>OverflowBar</span></a><p>Free. Open source. Made for macOS.</p></div>
+      <nav aria-label="Footer">
+        <div><h2>Get started</h2><a href="{{DOWNLOAD}}">Download</a><a href="/install/">Install &amp; compatibility</a><a href="/help/">Troubleshooting</a></div>
+        <div><h2>Guides</h2><a href="/guides/mac-menu-bar-overflow/">Mac menu bar guide</a><a href="/guides/mac-menu-bar-managers/">Compare managers</a></div>
+        <div><h2>Project</h2><a href="{{REPOSITORY}}">GitHub</a><a href="{{REPOSITORY}}/blob/main/PRIVACY.md">Privacy</a><a href="{{REPOSITORY}}/blob/main/LICENSE">License</a></div>
+      </nav>
+    </div>
+    <p class="attribution section-shell">OverflowBar is licensed under GPL-3.0. Its native engine includes work from <a href="https://github.com/jordanbaird/Ice">Ice</a> and <a href="https://github.com/thaw-app/Thaw">Thaw</a>. <a href="{{REPOSITORY}}/blob/main/THIRD_PARTY_NOTICES.md">Acknowledgements</a> · <a href="/third-party-licenses.txt">Website licenses</a></p>
   </footer>
 </body>
 </html>

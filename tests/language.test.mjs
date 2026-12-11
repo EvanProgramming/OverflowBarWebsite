@@ -62,3 +62,11 @@ test('all Chinese pages are statically translated and advertise language alterna
   const sitemap = readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
   assert.equal((sitemap.match(/<url>/g) || []).length, 10);
 });
+
+test('the comparison guide preserves the chosen language and deep link', () => {
+  const result = visit({
+    path: '/guides/mac-menu-bar-managers/', query: '?lang=zh&ref=footer', hash: '#ice'
+  });
+  assert.equal(result.storage.get('overflowbar.language'), 'zh');
+  assert.equal(result.redirected, 'https://overflowbar.top/zh/guides/mac-menu-bar-managers/?lang=zh&ref=footer#ice');
+});

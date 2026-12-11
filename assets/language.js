@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const supported = ['/', '/install/', '/help/', '/guides/mac-menu-bar-overflow/'];
+  const supported = ['/', '/install/', '/help/', '/guides/mac-menu-bar-overflow/', '/guides/mac-menu-bar-managers/'];
   const url = new URL(location.href);
   const chinesePath = url.pathname.startsWith('/zh/');
   const basePath = chinesePath ? url.pathname.slice(3) : url.pathname;
