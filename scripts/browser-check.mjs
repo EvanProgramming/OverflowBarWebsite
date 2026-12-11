@@ -46,6 +46,23 @@ async function verify(browser, name, origin) {
   assert.ok(initialRequests.every(url => url.startsWith(origin + '/') && !url.endsWith('.mp4')),
     'First paint uses only same-origin assets and loads no video');
   page.off('request', record);
+  const groups = page.getByRole('radiogroup');
+  await groups.nth(1).waitFor();
+  const tabColors = () => groups.evaluateAll(tracks => tracks.map(track => {
+    const highlight = track.querySelector('[data-glass-highlight]');
+    return {
+      track: getComputedStyle(track).backgroundColor,
+      fill: getComputedStyle(highlight).backgroundColor,
+      text: getComputedStyle(highlight.parentElement).color
+    };
+  }));
+  await page.emulateMedia({ colorScheme: 'light' });
+  const lightTabs = await tabColors();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  assert.deepEqual(await tabColors(), lightTabs,
+    'The preview and gallery tabs keep the light site palette when the OS is dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+
   const selected = page.getByRole('radio', { name: 'Open', exact: true });
   await selected.focus();
   await page.keyboard.press('ArrowRight');
@@ -199,7 +216,7 @@ async function verify(browser, name, origin) {
     assert.equal(await plain.locator('h1').textContent(), prefix ? '找不到页面。' : 'Page not found.');
   }
 
-  const fallback = await browser.newPage({ reducedMotion: 'reduce', locale: 'en-US' });
+  const fallback = await browser.newPage({ colorScheme: 'dark', reducedMotion: 'reduce', locale: 'en-US' });
   await fallback.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
