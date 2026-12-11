@@ -2,6 +2,9 @@
 @import "@fontsource/cal-sans/latin-400.css";
 @import "@fontsource/geist-mono/latin-400.css";
 
+/* Match the glass controls to the site's explicit theme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @font-face {
   font-family: "Geist";
   src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
@@ -150,8 +153,9 @@ html[lang="zh-CN"] :is(h1, h2) { letter-spacing: -.025em; }
 .preview-media-menu img { object-fit: contain; object-position: 50% 0; }
 .preview-caption { min-height: 3rem; display: flex; align-items: center; color: var(--muted); font-size: .86rem; padding: .35rem .35rem; line-height: 1.4; }
 .preview-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
-.preview-controls [role="radio"] { min-height: 44px; color: #344760; padding-inline: clamp(.62rem, 1.28vw, 1rem); }
-.preview-controls [aria-checked="true"] { color: #11223c; }
+.preview-controls [role="radio"] { padding-inline: clamp(.62rem, 1.28vw, 1rem); }
+:is(.preview-controls, .feature-media-controls) [role="radio"] { color: var(--body); }
+:is(.preview-controls, .feature-media-controls) :not([data-glass-traveling]) > [role="radio"]:is([aria-checked="true"], :hover) { color: var(--ink); }
 .play-button span:has(> .play-mark), .play-button span:has(> .pause-mark) { display: inline-flex; align-items: center; gap: .48rem; }
 .play-mark { display: inline-block; width: 0; height: 0; border-block: .31rem solid transparent; border-left: .48rem solid currentColor; }
 .pause-mark { display: inline-block; width: .52rem; height: .63rem; border-inline: .13rem solid currentColor; }
@@ -215,7 +219,7 @@ html[lang="zh-CN"] :is(h1, h2) { letter-spacing: -.025em; }
   gap: .55rem;
   margin-top: .75rem;
 }
-.feature-media-controls [role="radio"] { min-height: 44px; color: var(--ink); padding-inline: .65rem; }
+.feature-media-controls [role="radio"] { padding-inline: .65rem; }
 .feature-media-controls [role="radiogroup"] { max-width: 100%; }
 .feature-watch { margin-inline-start: auto; min-height: 44px; }
 .feature-watch .play-mark { margin-inline-end: .45rem; }
