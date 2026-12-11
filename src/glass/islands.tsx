@@ -109,7 +109,7 @@ function ProductPreview({ copy }: { copy: Copy }) {
           {ready && <>
             <GlassTabs options={copy.states.map(({ value, label }) => ({ value, label }))}
               value={frame} onValueChange={select} aria-label={copy.preview} size="lg" />
-            <GlassButton className="play-button" size="lg" disabled={playback === 'loading'} onClick={togglePlayback}>
+            <GlassButton className="play-button" size="lg" aria-label={label} disabled={playback === 'loading'} onClick={togglePlayback}>
               <span aria-hidden="true" className={playback === 'playing' ? 'pause-mark' : 'play-mark'} />
               {label}
             </GlassButton>

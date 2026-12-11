@@ -53,11 +53,13 @@ async function verify(browser, name, origin) {
   await page.getByRole('radio', { name: 'Closed' }).click();
   await page.getByAltText('The Mac menu bar with the OverflowBar second row closed.').waitFor();
 
+  const player = page.locator('.preview-media video');
+  // Slow this short recording so a loaded CI runner can exercise the pause window.
+  await player.evaluate(video => { video.defaultPlaybackRate = 0.125; });
   await page.getByRole('button', { name: 'Play demo' }).click();
   await page.getByRole('button', { name: 'Pause demo' }).waitFor();
   await page.getByRole('button', { name: 'Pause demo' }).click();
   await page.getByRole('button', { name: 'Resume demo' }).waitFor();
-  const player = page.locator('.preview-media video');
   assert.equal(await player.isVisible(), true, 'Pause keeps the current video frame visible');
   await page.getByRole('button', { name: 'Resume demo' }).click();
   await page.getByRole('button', { name: 'Pause demo' }).waitFor();
