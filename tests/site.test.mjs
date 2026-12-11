@@ -97,14 +97,22 @@ test('small informational labels meet WCAG AA contrast', () => {
     const rgb = hex.slice(1).match(/../g).map(v => parseInt(v, 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
     return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
   };
-  const muted = css.match(/--muted:\s*(#[0-9a-f]{6})/i)?.[1];
-  const blue = css.match(/--blue:\s*(#[0-9a-f]{6})/i)?.[1];
-  assert.ok(muted && blue);
+  const color = name => {
+    const value = css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+    assert.ok(value, 'Missing color: ' + name);
+    return value;
+  };
+  const muted = color('muted');
+  const blue = color('blue');
+  const mist = color('mist');
+  const paper = color('paper');
   for (const [selector, foreground, background] of [
-    ['Contents label', muted, '#f1f7ff'],
-    ['License footer', muted, '#ebf3fd'],
-    ['Preview label', muted, '#d0e3fc'],
-    ['Download text', '#ffffff', blue]
+    ['Contents label', muted, mist],
+    ['License footer', muted, mist],
+    ['Preview caption', muted, mist],
+    ['Compatibility note', muted, paper],
+    ['Text links', blue, mist],
+    ['Download text', paper, blue]
   ]) {
     const values = [luminance(foreground), luminance(background)].sort((a, b) => a - b);
     const contrast = (values[1] + .05) / (values[0] + .05);

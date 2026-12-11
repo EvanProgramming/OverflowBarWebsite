@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { GlassButton } from '../components/liquid-glass/glass-button';
-import { GlassCard } from '../components/liquid-glass/glass-card';
 import { GlassTabs } from '../components/liquid-glass/glass-tabs';
 import {
   GlassAccordion, GlassAccordionItem, GlassAccordionTrigger, GlassAccordionContent, GlassAccordionList,
@@ -94,8 +93,8 @@ function ProductPreview({ copy }: { copy: Copy }) {
   }[playback];
 
   return (
-    <GlassCard className="preview-card" tint={0.55} blur={8}>
-      <figure className="preview-figure" aria-labelledby="preview-title">
+    <div className="preview-card">
+      <figure aria-labelledby="preview-title">
         <div className="preview-top">
           <h2 id="preview-title">{copy.preview}</h2>
         </div>
@@ -133,7 +132,7 @@ function ProductPreview({ copy }: { copy: Copy }) {
           </>}
         </div>
       </figure>
-    </GlassCard>
+    </div>
   );
 }
 
@@ -220,7 +219,7 @@ function FeatureTour({ copy }: { copy: Copy }) {
 
   return <div className="feature-stage">
     {ready ? (
-      <GlassAccordion variant="pills" className="feature-accordion" tint={0.72} value={open} onValueChange={setOpen}>
+      <GlassAccordion variant="pills" className="feature-accordion" tint={0.94} value={open} onValueChange={setOpen}>
         <div className="feature-controls">
           <GlassAccordionPrevious aria-label={copy.featureControls.previous} />
           <GlassAccordionNext aria-label={copy.featureControls.next} />
@@ -274,7 +273,7 @@ function FrequentlyAsked({ copy }: { copy: Copy }) {
   }, []);
 
   return ready ? (
-    <GlassAccordion variant="tiles" className="faq-glass">
+    <GlassAccordion variant="tiles" className="faq-glass" tint={0.96}>
       {copy.faq.map(({ key, question, answer }) => (
         <GlassAccordionItem key={key} value={key}>
           <GlassAccordionTrigger>{question}</GlassAccordionTrigger>
