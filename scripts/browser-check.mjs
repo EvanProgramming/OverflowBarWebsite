@@ -78,10 +78,23 @@ async function verify(browser, name, origin) {
   const next = tour.getByRole('button', { name: 'Next feature' });
   const previous = tour.getByRole('button', { name: 'Previous feature' });
   await panel.getByRole('heading', { name: 'Choose what stays visible' }).waitFor();
-  await tour.screenshot({ path: `${output}/${name}-features-desktop.png`, animations: 'disabled' });
+  await panel.getByRole('radio', { name: 'Settings' }).press('ArrowRight');
+  const chosenIcons = panel.getByRole('img', { name: 'A close-up of the checked menu bar icons', exact: false });
+  await chosenIcons.waitFor();
+  await verifyFeatureVideo(page, panel, 'selection.mp4');
+  const back = panel.getByRole('button', { name: 'Back to screenshots' });
+  await back.press('Enter');
+  await chosenIcons.waitFor();
+  assert.equal(await panel.getByRole('button', { name: 'Play feature video' }).evaluate(node => node === document.activeElement), true,
+    'Returning to the gallery retains focus on the video button');
+  await tour.locator('.feature-stage').screenshot({ path: `${output}/${name}-features-desktop.png`, animations: 'disabled' });
   await next.click();
   await panel.getByRole('heading', { name: 'Reveal icons on demand' }).waitFor();
+  await panel.getByRole('radio', { name: 'Closed' }).click();
+  await panel.getByRole('img', { name: 'The same menu bar with the second row tucked away.' }).waitFor();
+  await verifyFeatureVideo(page, panel, 'feature-media/reveal-demo.mp4');
   await previous.click();
+  await tour.locator('video').waitFor({ state: 'detached' });
   await panel.getByRole('heading', { name: 'Choose what stays visible' }).waitFor();
   await tour.getByRole('button', { name: 'Close feature' }).click();
   await panel.waitFor({ state: 'detached' });
@@ -90,6 +103,9 @@ async function verify(browser, name, origin) {
   await panel.getByRole('heading', { name: 'Open the original menus' }).waitFor();
   assert.equal(await panel.evaluate(element => element === document.activeElement), true,
     'The open feature card receives keyboard focus');
+  await panel.getByRole('radio', { name: 'Ollama' }).click();
+  await panel.getByRole('img', { name: 'Another example of an original app menu', exact: false }).waitFor();
+  await verifyFeatureVideo(page, panel, 'feature-media/original-menu-demo.mp4');
   await page.keyboard.press('Escape');
   await panel.waitFor({ state: 'detached' });
   await original.waitFor();
@@ -128,6 +144,10 @@ async function verify(browser, name, origin) {
   await panel.getByRole('heading', { name: '需要时展开第二排' }).waitFor();
   await nextChinese.click();
   await panel.getByRole('heading', { name: '照常打开应用菜单' }).waitFor();
+  await panel.getByRole('radio', { name: '图标栏' }).click();
+  await panel.getByRole('img', { name: '展开第二排后，右侧显示 Amphetamine 图标，菜单尚未打开。' }).waitFor();
+  await panel.getByRole('radio', { name: '应用菜单' }).click();
+  await panel.screenshot({ path: `${output}/${name}-features-menu-mobile-zh.png`, animations: 'disabled' });
   await page.setViewportSize({ width: 320, height: 940 });
   assert.equal(await panel.evaluate(node => node.getBoundingClientRect().right <= innerWidth), true,
     'The open feature card fits at 320px');
@@ -167,6 +187,8 @@ async function verify(browser, name, origin) {
   await plain.getByAltText('OverflowBar open beneath', { exact: false }).waitFor();
   assert.equal(await plain.locator('#how-it-works article').count(), 3,
     'All three feature stories are available without JavaScript');
+  assert.equal(await plain.locator('#how-it-works article img').count(), 7);
+  assert.equal(await plain.getByRole('link', { name: 'Play feature video' }).count(), 3);
   assert.equal(await plain.getByRole('link', { name: 'Download for Mac' }).first().getAttribute('href'),
     'https://github.com/EvanProgramming/OverflowBar/releases/latest');
   await plain.getByText('Which permissions does it need?', { exact: true }).click();
@@ -190,4 +212,14 @@ async function verify(browser, name, origin) {
   await fallback.getByRole('button', { name: 'Next feature' }).click();
   await fallback.locator('#how-it-works [data-glass-accordion-panel][data-open]').getByRole('heading', { name: 'Reveal icons on demand' }).waitFor();
   console.log(`${name}: 10 routes at four widths, both 404s, keyboard, video, feature accordion, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
+}
+
+async function verifyFeatureVideo(page, panel, file) {
+  await panel.getByRole('button', { name: 'Play feature video' }).click();
+  const path = `/assets/${file}`;
+  await page.waitForFunction(src => {
+    const video = document.querySelector(`#how-it-works video[src="${src}"]`);
+    return video && video.currentTime > 0;
+  }, path);
+  assert.equal(await panel.locator('video').evaluate(video => video.controls && video.muted), true);
 }

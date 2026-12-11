@@ -124,32 +124,89 @@ function ProductPreview({ copy }: { copy: Copy }) {
 }
 
 type Feature = Copy['features'][number];
-const featureImages = {
-  choose: { file: 'selection.webp', width: 1120, height: 788 },
-  reveal: { file: 'row-open.webp', width: 1440, height: 640 },
-  menus: { file: 'original-menu.webp', width: 1280, height: 454 }
+type MediaFile = { file: string; width: number; height: number };
+
+const featureMedia = {
+  choose: {
+    video: { file: 'selection.mp4', width: 1120, height: 788 },
+    photos: [
+      { file: 'selection.webp', width: 1120, height: 788 },
+      { file: 'feature-media/selected-icons.webp', width: 1100, height: 796 }
+    ]
+  },
+  reveal: {
+    video: { file: 'feature-media/reveal-demo.mp4', width: 820, height: 204 },
+    photos: [
+      { file: 'feature-media/row-open.webp', width: 820, height: 204 },
+      { file: 'feature-media/row-closed.webp', width: 820, height: 204 }
+    ]
+  },
+  menus: {
+    video: { file: 'feature-media/original-menu-demo.mp4', width: 740, height: 560 },
+    photos: [
+      { file: 'feature-media/native-menu.webp', width: 740, height: 560 },
+      { file: 'feature-media/choose-app.webp', width: 740, height: 206 },
+      { file: 'original-menu.webp', width: 1280, height: 454 }
+    ]
+  }
 };
 
-function FeatureStory({ feature }: { feature: Feature }) {
-  const { file, width, height } = featureImages[feature.key];
-  return <>
-    <div className="feature-copy">
-      <h3>{feature.title}</h3>
-      <p>{feature.description}</p>
-    </div>
+function FeaturePhoto({ photo, alt }: { photo: MediaFile; alt: string }) {
+  return <img src={`/assets/${photo.file}`} alt={alt} width={photo.width} height={photo.height} loading="lazy" />;
+}
+
+function FeatureGallery({ feature, copy, active }: { feature: Feature; copy: Copy; active: boolean }) {
+  const [frame, setFrame] = useState('0');
+  const [watching, setWatching] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { photos, video } = featureMedia[feature.key];
+  const options = feature.screenshots.map(({ label }, index) => ({ value: String(index), label }));
+  const index = Number(frame);
+  const label = copy.featureMedia;
+  useEffect(() => {
+    if (!active) setWatching(false);
+  }, [active]);
+
+  function select(value: string) {
+    setFrame(value);
+    setWatching(false);
+    setFailed(false);
+  }
+
+  return <div className="feature-gallery">
     <figure className={`feature-image feature-image--${feature.key}`}>
-      <img src={`/assets/${file}`} alt={feature.alt} width={width} height={height} loading="lazy" />
+      {active && watching ? (
+        <video src={`/assets/${video.file}`} width={video.width} height={video.height}
+          aria-label={`${label.play} — ${feature.title}`}
+          autoPlay controls muted playsInline preload="none"
+          onError={() => { setWatching(false); setFailed(true); }} />
+      ) : (
+        <FeaturePhoto photo={photos[index]} alt={feature.screenshots[index].alt} />
+      )}
     </figure>
-  </>;
+    <div className="feature-media-controls">
+      <GlassTabs options={options} value={frame} onValueChange={select}
+        aria-label={label.screenshots} size="lg" />
+      <GlassButton className="feature-watch" size="lg" onClick={() => {
+        setFailed(false);
+        setWatching(!watching);
+      }}>
+        {!watching && <span aria-hidden="true" className="play-mark" />}
+        {watching ? label.back : label.play}
+      </GlassButton>
+    </div>
+    {failed && <p className="feature-media-status" role="status">{copy.unavailable}</p>}
+  </div>;
 }
 
 function FeatureTour({ copy }: { copy: Copy }) {
   const [ready, setReady] = useState(false);
+  const [open, setOpen] = useState(['choose']);
   useEffect(() => setReady(true), []);
 
   return <div className="feature-stage">
     {ready ? (
-      <GlassAccordion variant="pills" className="feature-accordion" tint={0.72} defaultValue={['choose']}>
+      <GlassAccordion variant="pills" className="feature-accordion" tint={0.72} value={open} onValueChange={setOpen}>
         <div className="feature-controls">
           <GlassAccordionPrevious aria-label={copy.featureControls.previous} />
           <GlassAccordionNext aria-label={copy.featureControls.next} />
@@ -160,7 +217,11 @@ function FeatureTour({ copy }: { copy: Copy }) {
             <GlassAccordionItem key={feature.key} value={feature.key}>
               <GlassAccordionTrigger>{feature.title}</GlassAccordionTrigger>
               <GlassAccordionContent className="feature-card">
-                <FeatureStory feature={feature} />
+                <div className="feature-copy">
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                </div>
+                <FeatureGallery feature={feature} copy={copy} active={open.includes(feature.key)} />
               </GlassAccordionContent>
             </GlassAccordionItem>
           ))}
@@ -168,9 +229,22 @@ function FeatureTour({ copy }: { copy: Copy }) {
       </GlassAccordion>
     ) : (
       <div className="feature-static">
-        {copy.features.map(feature => (
-          <article key={feature.key}><FeatureStory feature={feature} /></article>
-        ))}
+        {copy.features.map(feature => {
+          const { photos, video } = featureMedia[feature.key];
+          return <article key={feature.key}>
+            <div className="feature-copy">
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
+            </div>
+            {feature.screenshots.map(({ label, alt }, index) => (
+              <figure key={label}>
+                <FeaturePhoto photo={photos[index]} alt={alt} />
+                <figcaption>{label}</figcaption>
+              </figure>
+            ))}
+            <a href={`/assets/${video.file}`}>{copy.featureMedia.play}</a>
+          </article>;
+        })}
       </div>
     )}
   </div>;

@@ -63,7 +63,10 @@ test('media and page enhancements remain within lightweight transfer budgets', (
   const js = read(join(dist, entry));
   assert.ok(js.length > 100, 'Missing website interactions');
   assert.ok(gzipSync(js).length < 150 * 1024, 'Glass enhancement exceeds its transfer budget');
-  for (const file of ['reveal.mp4', 'selection.mp4', 'original-menu.mp4']) {
+  for (const file of [
+    'reveal.mp4', 'selection.mp4', 'original-menu.mp4',
+    'feature-media/reveal-demo.mp4', 'feature-media/original-menu-demo.mp4'
+  ]) {
     const path = join(dist, 'assets', file);
     assert.ok(existsSync(path), 'Missing product media: ' + file);
     assert.ok(statSync(path).size < 2 * 1024 * 1024, 'Video exceeds budget: ' + file);
@@ -161,9 +164,12 @@ test('both homepages prerender the product preview, download and FAQ', () => {
   for (const route of ['', 'zh/']) {
     const html = read(join(dist, route, 'index.html'));
     assert.match(html, /data-glass="preview"/);
+    for (const video of ['selection.mp4', 'feature-media/reveal-demo.mp4', 'feature-media/original-menu-demo.mp4']) {
+      assert.ok(html.includes(`href="/assets/${video}"`), `Missing fallback link to ${video}`);
+    }
     assert.match(html, /data-glass="faq"[\s\S]+?<details>/);
     assert.match(html, /data-glass="download"[\s\S]+?href="https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/latest"/);
     assert.match(html, /<video[^>]*preload="none"/);
-    assert.doesNotMatch(html, /(?:src|href)="[^"]*\.mp4"/);
+    assert.doesNotMatch(html, /src="[^"]*\.mp4"/);
   }
 });
