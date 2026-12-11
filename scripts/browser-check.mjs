@@ -73,6 +73,29 @@ async function verify(browser, name, origin) {
   assert.equal(await player.isVisible(), false);
   await page.unroute('**/assets/reveal.mp4');
 
+  const tour = page.locator('#how-it-works');
+  const panel = tour.locator('[data-glass-accordion-panel][data-open]');
+  const next = tour.getByRole('button', { name: 'Next feature' });
+  const previous = tour.getByRole('button', { name: 'Previous feature' });
+  await panel.getByRole('heading', { name: 'Choose what stays visible' }).waitFor();
+  await tour.screenshot({ path: `${output}/${name}-features-desktop.png`, animations: 'disabled' });
+  await next.click();
+  await panel.getByRole('heading', { name: 'Reveal icons on demand' }).waitFor();
+  await previous.click();
+  await panel.getByRole('heading', { name: 'Choose what stays visible' }).waitFor();
+  await tour.getByRole('button', { name: 'Close feature' }).click();
+  await panel.waitFor({ state: 'detached' });
+  const original = tour.getByRole('button', { name: 'Open the original menus' });
+  await original.press('Enter');
+  await panel.getByRole('heading', { name: 'Open the original menus' }).waitFor();
+  assert.equal(await panel.evaluate(element => element === document.activeElement), true,
+    'The open feature card receives keyboard focus');
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'detached' });
+  await original.waitFor();
+  assert.equal(await original.evaluate(element => element === document.activeElement), true,
+    'Escape returns focus to the feature pill');
+
   await page.getByRole('button', { name: 'Which permissions does it need?' }).click();
   await page.getByText('Accessibility lets OverflowBar arrange', { exact: false }).waitFor();
   const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
@@ -98,6 +121,16 @@ async function verify(browser, name, origin) {
   await page.screenshot({ path: `${output}/${name}-home-mobile-zh.png`, animations: 'disabled' });
   await page.getByRole('radio', { name: '收起' }).click();
   await page.getByAltText('OverflowBar 第二排收起时的 Mac 菜单栏。').waitFor();
+
+  const nextChinese = tour.getByRole('button', { name: '下一项功能' });
+  await tour.screenshot({ path: `${output}/${name}-features-mobile-zh.png`, animations: 'disabled' });
+  await nextChinese.click();
+  await panel.getByRole('heading', { name: '需要时展开第二排' }).waitFor();
+  await nextChinese.click();
+  await panel.getByRole('heading', { name: '照常打开应用菜单' }).waitFor();
+  await page.setViewportSize({ width: 320, height: 940 });
+  assert.equal(await panel.evaluate(node => node.getBoundingClientRect().right <= innerWidth), true,
+    'The open feature card fits at 320px');
 
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: async text => { window.testCopiedCommands = text; } }
@@ -132,6 +165,8 @@ async function verify(browser, name, origin) {
   const plain = await browser.newPage({ javaScriptEnabled: false, locale: 'en-US' });
   await plain.goto(origin);
   await plain.getByAltText('OverflowBar open beneath', { exact: false }).waitFor();
+  assert.equal(await plain.locator('#how-it-works article').count(), 3,
+    'All three feature stories are available without JavaScript');
   assert.equal(await plain.getByRole('link', { name: 'Download for Mac' }).first().getAttribute('href'),
     'https://github.com/EvanProgramming/OverflowBar/releases/latest');
   await plain.getByText('Which permissions does it need?', { exact: true }).click();
@@ -152,5 +187,7 @@ async function verify(browser, name, origin) {
   await fallback.goto(origin);
   await fallback.getByRole('radio', { name: 'Closed' }).click();
   await fallback.getByAltText('The Mac menu bar with the OverflowBar second row closed.').waitFor();
-  console.log(`${name}: 10 routes at four widths, both 404s, keyboard, video, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
+  await fallback.getByRole('button', { name: 'Next feature' }).click();
+  await fallback.locator('#how-it-works [data-glass-accordion-panel][data-open]').getByRole('heading', { name: 'Reveal icons on demand' }).waitFor();
+  console.log(`${name}: 10 routes at four widths, both 404s, keyboard, video, feature accordion, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
 }

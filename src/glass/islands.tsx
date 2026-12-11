@@ -2,7 +2,10 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { GlassButton } from '../components/liquid-glass/glass-button';
 import { GlassCard } from '../components/liquid-glass/glass-card';
 import { GlassTabs } from '../components/liquid-glass/glass-tabs';
-import { GlassAccordion, GlassAccordionItem, GlassAccordionTrigger, GlassAccordionContent } from '../components/liquid-glass/glass-accordion';
+import {
+  GlassAccordion, GlassAccordionItem, GlassAccordionTrigger, GlassAccordionContent, GlassAccordionList,
+  GlassAccordionPrevious, GlassAccordionNext, GlassAccordionClose
+} from '../components/liquid-glass/glass-accordion';
 import { messages, type Copy, type Language } from './copy';
 
 type Frame = Copy['states'][number]['value'];
@@ -120,6 +123,59 @@ function ProductPreview({ copy }: { copy: Copy }) {
   );
 }
 
+type Feature = Copy['features'][number];
+const featureImages = {
+  choose: { file: 'selection.webp', width: 1120, height: 788 },
+  reveal: { file: 'row-open.webp', width: 1440, height: 640 },
+  menus: { file: 'original-menu.webp', width: 1280, height: 454 }
+};
+
+function FeatureStory({ feature }: { feature: Feature }) {
+  const { file, width, height } = featureImages[feature.key];
+  return <>
+    <div className="feature-copy">
+      <h3>{feature.title}</h3>
+      <p>{feature.description}</p>
+    </div>
+    <figure className={`feature-image feature-image--${feature.key}`}>
+      <img src={`/assets/${file}`} alt={feature.alt} width={width} height={height} loading="lazy" />
+    </figure>
+  </>;
+}
+
+function FeatureTour({ copy }: { copy: Copy }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+
+  return <div className="feature-stage">
+    {ready ? (
+      <GlassAccordion variant="pills" className="feature-accordion" tint={0.72} defaultValue={['choose']}>
+        <div className="feature-controls">
+          <GlassAccordionPrevious aria-label={copy.featureControls.previous} />
+          <GlassAccordionNext aria-label={copy.featureControls.next} />
+          <GlassAccordionClose aria-label={copy.featureControls.close} />
+        </div>
+        <GlassAccordionList>
+          {copy.features.map(feature => (
+            <GlassAccordionItem key={feature.key} value={feature.key}>
+              <GlassAccordionTrigger>{feature.title}</GlassAccordionTrigger>
+              <GlassAccordionContent className="feature-card">
+                <FeatureStory feature={feature} />
+              </GlassAccordionContent>
+            </GlassAccordionItem>
+          ))}
+        </GlassAccordionList>
+      </GlassAccordion>
+    ) : (
+      <div className="feature-static">
+        {copy.features.map(feature => (
+          <article key={feature.key}><FeatureStory feature={feature} /></article>
+        ))}
+      </div>
+    )}
+  </div>;
+}
+
 function FrequentlyAsked({ copy }: { copy: Copy }) {
   const [ready, setReady] = useState(false);
   const fallback = useRef<HTMLDivElement>(null);
@@ -200,6 +256,8 @@ export function island(name: string, language: Language, href?: string) {
       </GlassButton>;
     case 'preview':
       return <ProductPreview copy={copy} />;
+    case 'features':
+      return <FeatureTour copy={copy} />;
     case 'faq':
       return <FrequentlyAsked copy={copy} />;
     case 'copy':
