@@ -160,22 +160,61 @@ html[lang="zh-CN"] :is(h1, h2) { letter-spacing: -.025em; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .9rem 2rem; margin-bottom: 1.8rem; }
 .section-heading h2, .setup-band h2, .faq-section h2, .download-finale h2 { font-size: clamp(2.25rem, 4.6vw, 4.15rem); }
 .section-heading p { max-width: 30ch; color: var(--muted); padding-bottom: .2rem; }
-.workflow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 1.6rem); }
-.workflow-grid h3 { margin-top: 1rem; font-size: 1.18rem; }
-.workflow-grid p { margin-top: .4rem; color: var(--body); }
-.workflow-image {
-  display: grid;
-  border: 1px solid #c8def2;
-  margin: 0;
-  border-radius: 1.25rem;
-  overflow: hidden;
-  aspect-ratio: 1.88;
-  background: #2776a1;
+.feature-stage {
+  padding: clamp(.8rem, 3vw, 2.4rem);
+  border: 1px solid #d5e5f8;
+  border-radius: clamp(1.35rem, 3vw, 2.5rem);
+  background:
+    radial-gradient(ellipse at 96% 10%, #c2ddff 0%, transparent 62%),
+    linear-gradient(135deg, #e9f4ff 4%, #d7e9fc 100%);
 }
-.workflow-image img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 74% 0; }
-.choose-image { background: #e2edf8; }
-.choose-image img { object-position: 50% 36%; }
-.use-image img { object-fit: contain; }
+.feature-controls {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto auto;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+}
+.feature-accordion [data-glass-accordion-panel] {
+  width: calc(100cqw - 4.25rem);
+  max-width: 100cqw;
+}
+.feature-card {
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  padding: clamp(.85rem, 2.7vw, 2.5rem);
+}
+.feature-copy h3 {
+  font: 400 clamp(1.5rem, 2.8vw, 2.6rem)/1.06 var(--display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.feature-copy p { max-width: 39ch; margin-top: .7rem; color: var(--body); }
+.feature-image {
+  display: grid;
+  margin: 0;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border: 1px solid #759abf75;
+  border-radius: clamp(.75rem, 2vw, 1.4rem);
+  background: #2a77a1;
+}
+.feature-image img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 82% top; }
+.feature-image--choose { background: #dfeaf6; }
+.feature-image--choose img { object-position: 50% 33%; }
+.feature-image--menus img { object-fit: contain; object-position: 50% 0; }
+.feature-static { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.feature-static article {
+  display: grid;
+  align-content: start;
+  gap: .85rem;
+  padding: 1rem;
+  background: #f9fcff;
+  border-radius: 1.15rem;
+}
 
 .setup-band {
   display: grid;
@@ -293,8 +332,20 @@ html[lang="zh-CN"] :is(h1, h2) { letter-spacing: -.025em; }
   .main-navigation { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: .55rem; border-top: 1px solid var(--line); }
   .nav-download { display: none; }
   .brand img { width: 34px; height: 34px; }
-  .workflow-grid, .setup-band, .faq-section, .footer-grid, .document-layout { grid-template-columns: minmax(0, 1fr); }
-  .workflow-grid { gap: 1.7rem; }
+  .feature-static, .setup-band, .faq-section, .footer-grid, .document-layout { grid-template-columns: minmax(0, 1fr); }
+  .feature-accordion [data-glass-accordion-panel] { width: 100cqw; }
+  .feature-controls {
+    position: relative;
+    flex-direction: row;
+    justify-content: end;
+    margin-bottom: .75rem;
+  }
+  .feature-card { grid-template-columns: minmax(0, 1fr); }
+  .feature-accordion [data-glass-accordion-heading] button {
+    max-width: 100cqw;
+    padding-inline-end: 1.15rem;
+    white-space: normal;
+  }
   html[lang="zh-CN"] .hero-copy h1 { font-size: clamp(2.1rem, 9.5vw, 3.7rem); }
   .preview-media:not(.preview-media-menu) :is(img, video) {
     left: auto;
@@ -313,7 +364,7 @@ html[lang="zh-CN"] :is(h1, h2) { letter-spacing: -.025em; }
   .preview-controls [role="radio"] { padding-inline: .55rem; font-size: .78rem; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .preview-card, .faq-glass [data-glass-accordion-item] { background: #f7fbff; backdrop-filter: none; }
+  .preview-card, .feature-accordion [data-glass-accordion-item], .faq-glass [data-glass-accordion-item] { background: #f7fbff; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
