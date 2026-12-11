@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdir } from 'node:fs/promises';
+import AxeBuilder from '@axe-core/playwright';
+import { chromium, webkit } from 'playwright';
+
+const browsers = (process.env.TEST_BROWSERS ?? 'chromium').split(',');
+const engine = { chromium, webkit };
+const output = process.env.SCREENSHOT_DIR ?? 'review';
+const server = spawn(process.execPath, ['scripts/serve.mjs'], {
+  env: { ...process.env, PORT: '0' },
+  stdio: ['ignore', 'pipe', 'inherit']
+});
+
+try {
+  const [listening] = await once(server.stdout, 'data', { signal: AbortSignal.timeout(6000) });
+  const origin = listening.toString().trim().slice('OverflowBar preview: '.length);
+  await mkdir(output, { recursive: true });
+  for (const name of browsers) {
+    const launchOptions = name === 'chromium' && process.env.CHROMIUM_CHANNEL
+      ? { channel: process.env.CHROMIUM_CHANNEL } : {};
+    const browser = await engine[name].launch(launchOptions);
+    try {
+      await verify(browser, name, origin);
+    } finally {
+      await browser.close();
+    }
+  }
+} finally {
+  server.kill();
+}
+
+async function verify(browser, name, origin) {
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1440, height: 980 } });
+  const page = await context.newPage();
+  const pageErrors = [];
+  const initialRequests = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  const record = request => initialRequests.push(request.url());
+  page.on('request', record);
+  await page.goto(origin);
+  await page.getByRole('radio', { name: 'Open', exact: true }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${output}/${name}-home-desktop.png`, animations: 'disabled' });
+  assert.ok(initialRequests.every(url => url.startsWith(origin + '/') && !url.endsWith('.mp4')),
+    'First paint uses only same-origin assets and loads no video');
+  page.off('request', record);
+  const selected = page.getByRole('radio', { name: 'Open', exact: true });
+  await selected.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.getByAltText('The original Ollama menu opened from an icon in OverflowBar.').waitFor();
+  await page.getByRole('radio', { name: 'Closed' }).click();
+  await page.getByAltText('The Mac menu bar with the OverflowBar second row closed.').waitFor();
+
+  const player = page.locator('.preview-media video');
+  // Slow this short recording so a loaded CI runner can exercise the pause window.
+  await player.evaluate(video => { video.defaultPlaybackRate = 0.125; });
+  await page.getByRole('button', { name: 'Play demo' }).click();
+  await page.getByRole('button', { name: 'Pause demo' }).waitFor();
+  await page.getByRole('button', { name: 'Pause demo' }).click();
+  await page.getByRole('button', { name: 'Resume demo' }).waitFor();
+  assert.equal(await player.isVisible(), true, 'Pause keeps the current video frame visible');
+  await page.getByRole('button', { name: 'Resume demo' }).click();
+  await page.getByRole('button', { name: 'Pause demo' }).waitFor();
+  await page.getByRole('radio', { name: 'Closed' }).click();
+  assert.equal(await player.isVisible(), false);
+  assert.equal(await player.getAttribute('src'), null);
+
+  await page.route('**/assets/reveal.mp4', route => route.abort());
+  await page.getByRole('button', { name: 'Play demo' }).click();
+  await page.getByText('The recording could not play.', { exact: false }).waitFor();
+  assert.equal(await player.isVisible(), false);
+  await page.unroute('**/assets/reveal.mp4');
+
+  await page.getByRole('button', { name: 'Which permissions does it need?' }).click();
+  await page.getByText('Accessibility lets OverflowBar arrange', { exact: false }).waitFor();
+  const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  assert.deepEqual(audit.violations.map(failure => [failure.id, failure.nodes.map(node => node.target)]), []);
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 940 });
+    for (const prefix of ['', 'zh/']) {
+      const lang = prefix ? 'zh' : 'en';
+      for (const path of ['', 'install/', 'help/', 'guides/mac-menu-bar-overflow/', 'guides/mac-menu-bar-managers/']) {
+        const response = await page.goto(`${origin}/${prefix}${path}?lang=${lang}`);
+        assert.equal(response.status(), 200);
+        assert.equal(await page.locator('h1').count(), 1);
+        const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+        assert.ok(fits, `Horizontal page overflow at ${prefix}${path} / ${width}px`);
+      }
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 940 });
+  await page.goto(`${origin}/zh/?lang=zh`);
+  await page.getByRole('radio', { name: '展开' }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${output}/${name}-home-mobile-zh.png`, animations: 'disabled' });
+  await page.getByRole('radio', { name: '收起' }).click();
+  await page.getByAltText('OverflowBar 第二排收起时的 Mac 菜单栏。').waitFor();
+
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async text => { window.testCopiedCommands = text; } }
+  }));
+  await page.goto(`${origin}/zh/install/?lang=zh#homebrew`);
+  await page.getByRole('button', { name: '复制命令' }).click();
+  await page.getByText('两条命令已复制。').waitFor();
+  assert.match(await page.evaluate(() => window.testCopiedCommands), /brew tap[\s\S]+brew install --cask/);
+  await page.getByRole('link', { name: 'EN', exact: true }).click();
+  await page.waitForURL('**/install/?lang=en#homebrew');
+  assert.deepEqual(pageErrors, [], 'No script errors while opening or using the pages');
+
+  const slow = await browser.newPage({ locale: 'en-US' });
+  let allowBundle;
+  const blockedBundle = new Promise(resolve => { allowBundle = resolve; });
+  await slow.route('**/assets/client-*.js', async route => {
+    await blockedBundle;
+    await route.continue();
+  });
+  await slow.goto(origin, { waitUntil: 'commit' });
+  const nativeQuestion = slow.locator('summary').filter({ hasText: 'Which permissions does it need?' });
+  try {
+    await nativeQuestion.focus();
+    await slow.keyboard.press('Enter');
+  } finally {
+    allowBundle();
+  }
+  await slow.getByRole('radio', { name: 'Open' }).waitFor();
+  assert.equal(await nativeQuestion.evaluate(node => node.parentElement.open && node === document.activeElement), true,
+    'A native FAQ opened before the bundle arrives stays open and focused');
+
+  const plain = await browser.newPage({ javaScriptEnabled: false, locale: 'en-US' });
+  await plain.goto(origin);
+  await plain.getByAltText('OverflowBar open beneath', { exact: false }).waitFor();
+  assert.equal(await plain.getByRole('link', { name: 'Download for Mac' }).first().getAttribute('href'),
+    'https://github.com/EvanProgramming/OverflowBar/releases/latest');
+  await plain.getByText('Which permissions does it need?', { exact: true }).click();
+  await plain.getByText('Accessibility lets OverflowBar arrange', { exact: false }).waitFor();
+  for (const prefix of ['', 'zh/']) {
+    const response = await plain.goto(`${origin}/${prefix}no-such-page`);
+    assert.equal(response.status(), 404);
+    assert.equal(await plain.locator('h1').textContent(), prefix ? '找不到页面。' : 'Page not found.');
+  }
+
+  const fallback = await browser.newPage({ reducedMotion: 'reduce', locale: 'en-US' });
+  await fallback.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      return kind === 'webgl2' ? null : getContext.call(this, kind, ...args);
+    };
+  });
+  await fallback.goto(origin);
+  await fallback.getByRole('radio', { name: 'Closed' }).click();
+  await fallback.getByAltText('The Mac menu bar with the OverflowBar second row closed.').waitFor();
+  console.log(`${name}: 10 routes at four widths, both 404s, keyboard, video, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
+}

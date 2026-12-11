@@ -57,9 +57,12 @@ test('installation explains material permission, signing, and compatibility limi
 });
 
 test('media and page enhancements remain within lightweight transfer budgets', () => {
-  const js = read(join(dist, 'assets/site.js'));
+  const home = read(join(dist, 'index.html'));
+  const entry = home.match(/<script type="module" src="([^"]+)">/)?.[1];
+  assert.ok(entry, 'Missing local enhancement bundle');
+  const js = read(join(dist, entry));
   assert.ok(js.length > 100, 'Missing website interactions');
-  assert.ok(gzipSync(js).length < 35 * 1024);
+  assert.ok(gzipSync(js).length < 150 * 1024, 'Glass enhancement exceeds its transfer budget');
   for (const file of ['reveal.mp4', 'selection.mp4', 'original-menu.mp4']) {
     const path = join(dist, 'assets', file);
     assert.ok(existsSync(path), 'Missing product media: ' + file);
@@ -74,23 +77,29 @@ test('every useful public page can be reached through another page', () => {
 });
 
 test('JavaScript-dependent controls are hidden until initialized', () => {
-  for (const route of routes) {
-    const html = read(join(dist, route, 'index.html'));
-    for (const [tag] of html.matchAll(/<button[^>]*(?:data-demo-play|data-video-play|data-copy)[^>]*>/g)) assert.match(tag, /\bhidden\b/, 'Inactive control remains visible without JavaScript');
-    if (route === '') assert.match(html, /class="demo-segment"[^>]*\bhidden\b/);
+  for (const locale of ['', 'zh/']) {
+    const home = read(join(dist, locale, 'index.html'));
+    const install = read(join(dist, locale, 'install/index.html'));
+    assert.match(home, /class="preview-controls" hidden=""/);
+    assert.match(install, /<div hidden="" class="code-actions"/);
   }
 });
 
 test('small informational labels meet WCAG AA contrast', () => {
-  const css = read(join(root, 'assets/site.css'));
+  const css = read(join(root, 'src/site.css'));
   const luminance = hex => {
     const rgb = hex.slice(1).match(/../g).map(v => parseInt(v, 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
     return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
   };
-  for (const [selector, background] of [['.document-toc>p', '#fafaf8'], ['.attribution', '#fafaf8'], ['.scene-topline', '#f0f0eb'], ['.scene-footnote', '#f0f0eb']]) {
-    const rule = css.split(selector + '{')[1]?.split('}')[0];
-    const foreground = rule?.match(/(?:^|;)color:(#[a-fA-F0-9]{6})/)?.[1];
-    assert.ok(foreground, 'Missing label color');
+  const muted = css.match(/--muted:\s*(#[0-9a-f]{6})/i)?.[1];
+  const blue = css.match(/--blue:\s*(#[0-9a-f]{6})/i)?.[1];
+  assert.ok(muted && blue);
+  for (const [selector, foreground, background] of [
+    ['Contents label', muted, '#f1f7ff'],
+    ['License footer', muted, '#ebf3fd'],
+    ['Preview label', muted, '#d0e3fc'],
+    ['Download text', '#ffffff', blue]
+  ]) {
     const values = [luminance(foreground), luminance(background)].sort((a, b) => a - b);
     const contrast = (values[1] + .05) / (values[0] + .05);
     assert.ok(contrast >= 4.5, selector + ' contrast is ' + contrast.toFixed(2));
@@ -146,4 +155,15 @@ test('Pages notifies IndexNow after deployment and reports receipt without claim
   assert.match(workflow, /accepted notification/);
   assert.match(workflow, /urlList/);
   for (const route of routes) assert.ok(workflow.includes(origin + '/' + route));
+});
+
+test('both homepages prerender the product preview, download and FAQ', () => {
+  for (const route of ['', 'zh/']) {
+    const html = read(join(dist, route, 'index.html'));
+    assert.match(html, /data-glass="preview"/);
+    assert.match(html, /data-glass="faq"[\s\S]+?<details>/);
+    assert.match(html, /data-glass="download"[\s\S]+?href="https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/latest"/);
+    assert.match(html, /<video[^>]*preload="none"/);
+    assert.doesNotMatch(html, /(?:src|href)="[^"]*\.mp4"/);
+  }
 });

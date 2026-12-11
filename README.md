@@ -1,18 +1,23 @@
 # OverflowBar website
 
-Official product website for the open-source macOS app: https://overflowbar.top/. English and Simplified Chinese pages are generated as static HTML at build time. There are no runtime dependencies, tracking scripts, account flows, or client-side API requirements.
+Official product website for the open-source macOS app: https://overflowbar.top/. English and Simplified Chinese pages are generated as static HTML at build time. Static HTML includes navigation, downloads, product screenshots, and FAQ content. React enhances the Liquid Glass controls in the browser. All fonts and assets are served by the site.
 
 ## Build and check
 
 Requires Node.js 24 or newer.
 
+    npm ci
     npm run build
     npm test
     npm run dev
 
-The preview is served on port 4173. Its local server returns the actual 404 page with HTTP status 404.
+The preview is served on port 4173. To run the interaction and accessibility checks, install the Chromium test browser with `npx playwright install chromium`, then run `npm run test:browser`. This also saves review screenshots. Its local server returns the actual 404 page with HTTP status 404.
 
 The site.config.json file holds the real published origin and official project links. Change the origin, rebuild, and deploy when migrating domains. Canonical links, social metadata, schema, robots, and the sitemap share this source.
+
+## Design assets
+
+The real Liquid Glass UI files are copied from [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass/tree/81a9f3aa223391c22fc56289734bfc2e73143d9c) without source edits. Customize them through props and site styles. Vite compiles the CSS and browser bundle, and the Node generator renders the glass sections into the static pages. The site uses Cal Sans, Geist and Geist Mono from the reference. Their notices and the component license are in the generated `third-party-licenses.txt`.
 
 ## Media
 

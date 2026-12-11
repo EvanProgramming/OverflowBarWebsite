@@ -1,5 +1,8 @@
-import { readFileSync, writeFileSync, mkdirSync, cpSync, copyFileSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, copyFileSync, rmSync, mkdtempSync } from 'node:fs';
 import { resolve, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { build } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import { createHash } from 'node:crypto';
 import { metadata, translateLayout, localizeLinks } from './localization.mjs';
 const root = resolve(import.meta.dirname, '..');
@@ -12,8 +15,43 @@ mkdirSync(output, { recursive: true });
 cpSync(join(root, 'assets'), join(output, 'assets'), { recursive: true });
 if (config.googleVerificationFile) copyFileSync(join(root, config.googleVerificationFile), join(output, config.googleVerificationFile));
 const template = readFileSync(join(root, 'src/layout.html'), 'utf8');
-const styleHash = createHash('sha256').update(readFileSync(join(root, 'assets/site.css'))).digest('hex').slice(0, 12);
-const scriptHash = createHash('sha256').update(readFileSync(join(root, 'assets/site.js'))).digest('hex').slice(0, 12);
+// The HTML generator owns routing and metadata. Vite compiles shared glass assets.
+const viteOptions = { root, configFile: false, resolve: { alias: { '@': join(root, 'src') } } };
+const clientEntry = 'src/glass/client.tsx';
+await build({
+  ...viteOptions,
+  plugins: [tailwindcss()],
+  build: { outDir: output, emptyOutDir: false, manifest: true, rolldownOptions: { input: clientEntry } }
+});
+const builtAssets = join(output, '.vite');
+const client = JSON.parse(readFileSync(join(builtAssets, 'manifest.json'), 'utf8'))[clientEntry];
+rmSync(builtAssets, { recursive: true });
+const bundleTags = [
+  ...client.css.map(path => '<link rel="stylesheet" href="/' + path + '">'),
+  '<script type="module" src="/' + client.file + '"></script>'
+].join('\n  ');
+
+const renderDir = mkdtempSync(join(root, 'node_modules', '.glass-render-'));
+let renderIsland;
+try {
+  await build({
+    ...viteOptions,
+    build: { ssr: 'src/glass/render.tsx', outDir: renderDir, rolldownOptions: { output: { entryFileNames: 'render.mjs' } } }
+  });
+  ({ renderIsland } = await import(pathToFileURL(join(renderDir, 'render.mjs')).href));
+} finally {
+  rmSync(renderDir, { recursive: true, force: true });
+}
+const noticeFiles = [
+  ['Liquid Glass UI', 'src/components/liquid-glass/LICENSE'],
+  ['Cal Sans', 'node_modules/@fontsource/cal-sans/LICENSE'],
+  ['Geist', 'node_modules/@fontsource-variable/geist/LICENSE'],
+  ['Geist Mono', 'node_modules/@fontsource/geist-mono/LICENSE'],
+  ['React and React DOM', 'node_modules/react/LICENSE'],
+  ['UI SDK', 'node_modules/@ui-sdk/react/LICENSE']
+];
+writeFileSync(join(output, 'third-party-licenses.txt'),
+  noticeFiles.map(([name, file]) => name + '\n\n' + readFileSync(join(root, file), 'utf8').trim()).join('\n\n'));
 const pages = [
   { path: '', source: 'home', title: 'OverflowBar — Mac Menu Bar Manager with a Second Row', description: 'Organize a crowded Mac menu bar with a second row for selected icons. OverflowBar is a free, open-source macOS menu bar manager.', label: 'Home' },
   { path: 'install/', source: 'install', title: 'Install OverflowBar for Mac — Download & Setup', description: 'Download and install OverflowBar for macOS 15 and 26. Check compatibility, required Accessibility access, optional Screen Recording, and setup steps.', label: 'Install' },
@@ -42,7 +80,14 @@ for (const page of [...pages, ...localizedPages]) {
   const switcher = '<nav class="language-switch" aria-label="' + (chinese ? '切换语言' : 'Language') + '"><a data-language="en" lang="en" hreflang="en" href="/' + originalPath + '?lang=en"' + (!chinese ? ' aria-current="true"' : '') + '>EN</a><span aria-hidden="true">/</span><a data-language="zh" lang="zh-CN" hreflang="zh-Hans" href="/zh/' + originalPath + '?lang=zh"' + (chinese ? ' aria-current="true"' : '') + '>中文</a></nav>';
   html = html.replace('{{LANGUAGE}}', language).replace('{{ALTERNATES}}', alternates).replace('{{LANGUAGE_SWITCH}}', switcher).replace('{{LANGUAGE_HASH}}', languageHash).replace('{{OG_LOCALE}}', chinese ? 'zh_CN' : 'en_US');
   for (const key of ['CONTENT', 'TITLE', 'DESCRIPTION', 'CANONICAL', 'ORIGIN', 'DOWNLOAD', 'REPOSITORY', 'ROBOTS', 'BODY_CLASS', 'PRELOAD', 'SCHEMA']) html = html.replaceAll('{{' + key + '}}', values[key]);
-  html = html.replaceAll('{{STYLE_HASH}}', styleHash).replaceAll('{{SCRIPT_HASH}}', scriptHash);
+  html = html.replace('{{BUNDLE}}', bundleTags);
+  let islandIndex = 0;
+  html = html.replace(/<(span|div) data-glass="([a-z]+)"(?: data-href="([^"]+)")?><\/\1>/g, (_, tag, name, href) => {
+    const prefix = 'glass-' + ++islandIndex + '-';
+    const attributes = href ? ' data-href="' + href + '"' : '';
+    return '<' + tag + ' data-glass="' + name + '" data-glass-id="' + prefix + '"' + attributes + '>'
+      + renderIsland(name, language, prefix, href) + '</' + tag + '>';
+  });
   if (/\{\{[A-Z_]+\}\}/.test(html)) throw new Error('Unresolved template value on ' + page.path);
   const destination = page.notFound ? join(output, page.path) : join(output, page.path, 'index.html');
   mkdirSync(resolve(destination, '..'), { recursive: true });
