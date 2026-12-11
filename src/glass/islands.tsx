@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { GlassButton } from '../components/liquid-glass/glass-button';
 import { GlassTabs } from '../components/liquid-glass/glass-tabs';
 import {
@@ -19,6 +19,18 @@ function Download({ href, copy }: { href: string; copy: Copy }) {
   return <a className="download-button" href={href} download>
     {copy.download}<svg className="icon" aria-hidden="true"><use href="#i-download" /></svg>
   </a>;
+}
+
+function NavDownload({ href, copy }: { href: string; copy: Copy }) {
+  const target = 'download-' + useId();
+
+  return <>
+    <iframe name={target} title={copy.download} hidden />
+    <GlassButton asChild material="tinted" size="lg" pull={false} className="nav-download-button"
+      icon={<svg className="icon" aria-hidden="true"><use href="#i-download" /></svg>}>
+      <a href={href} target={target} download>{copy.download}</a>
+    </GlassButton>
+  </>;
 }
 
 type Frame = Copy['states'][number]['value'];
@@ -292,7 +304,6 @@ function FrequentlyAsked({ copy }: { copy: Copy }) {
 
 function CopyCommands({ language }: { language: Language }) {
   const [ready, setReady] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const chinese = language === 'zh-CN';
@@ -309,26 +320,21 @@ function CopyCommands({ language }: { language: Language }) {
     clearTimeout(timer.current);
     try {
       await navigator.clipboard.writeText(code.textContent ?? '');
-      setCopied(true);
       setStatus(chinese ? '两条命令已复制。' : 'Both commands copied.');
-      timer.current = setTimeout(() => {
-        setCopied(false);
-        setStatus('');
-      }, 3000);
+      timer.current = setTimeout(() => setStatus(''), 3000);
     } catch {
       const selection = window.getSelection();
       const range = document.createRange();
       range.selectNodeContents(code);
       selection?.removeAllRanges();
       selection?.addRange(range);
-      setCopied(false);
       setStatus(chinese ? '命令已选中，请使用键盘复制。' : 'Commands selected. Copy with your keyboard.');
     }
   }
 
   return <div hidden={!ready} className="code-actions">
-    <GlassButton size="lg" className="copy-button" onClick={copyCommands}>
-      {copied ? (chinese ? '已复制' : 'Copied') : (chinese ? '复制命令' : 'Copy commands')}
+    <GlassButton material="tinted" size="lg" pull={false} className="copy-button" onClick={copyCommands}>
+      {chinese ? '复制命令' : 'Copy commands'}
     </GlassButton>
     <span role="status">{status}</span>
   </div>;
@@ -337,9 +343,10 @@ function CopyCommands({ language }: { language: Language }) {
 export function island(name: string, language: Language, href?: string) {
   const copy = messages[language];
   switch (name) {
+    case 'navdownload':
     case 'download':
       if (!href) throw new Error('The download action requires a direct asset URL');
-      return <Download href={href} copy={copy} />;
+      return name === 'navdownload' ? <NavDownload href={href} copy={copy} /> : <Download href={href} copy={copy} />;
     case 'preview':
       return <ProductPreview copy={copy} />;
     case 'features':

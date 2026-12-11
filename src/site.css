@@ -44,7 +44,7 @@ main { min-width: 0; }
 [hidden] { display: none !important; }
 a { color: var(--blue); text-underline-offset: .2em; }
 p, li, figcaption { overflow-wrap: break-word; }
-a:hover:not(.download-button) { text-decoration: underline; }
+a:hover:not(.download-button, .nav-download-button) { text-decoration: underline; }
 :where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 h1, h2, h3 { color: var(--ink); margin: 0; }
 h1, h2 { font: 650 1em/1.06 var(--font-sans); letter-spacing: -.05em; text-wrap: balance; }
@@ -91,8 +91,8 @@ html[lang="zh-CN"] :is(h1, h2, .feature-copy h3) { letter-spacing: -.025em; line
   background-color: var(--download-fill);
   color: white;
 }
-.nav-download .download-button {
-  --download-fill: var(--control-fill);
+.nav-download-button, .copy-button {
+  background-color: var(--control-fill);
   color: var(--ink);
 }
 a.download-button {
@@ -333,7 +333,6 @@ a.download-button {
 .table-scroll td { color: var(--body); }
 .code-block { margin-block: 1rem; padding: .9rem; border-radius: .85rem; background: var(--ink); color: var(--mist); }
 .code-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .85rem; margin-bottom: .4rem; }
-.copy-button { min-height: 44px; color: var(--ink); background: var(--mist); }
 .code-block pre:focus-visible { outline-color: #fff; }
 .code-block pre { overflow: auto; padding: .4rem 0; font-size: .82rem; }
 .code-actions [role="status"] { color: var(--mist); font-size: .88rem; }
@@ -393,6 +392,7 @@ a.download-button {
     backdrop-filter: none;
   }
   body [data-glass-host].download-button { background: var(--download-fill) !important; }
+  body [data-glass-host]:is(.nav-download-button, .copy-button) { background: var(--control-fill) !important; }
   [data-glass-host][role="radiogroup"] { background: var(--control-fill); }
   [data-glass-host] [data-glass-highlight] { background: var(--paper); opacity: 1; }
   [data-glass-host][data-glass-ready] [data-glass-fallback] { visibility: visible; }

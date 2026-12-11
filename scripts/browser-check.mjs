@@ -231,16 +231,21 @@ async function verify(browser, name, origin) {
 
   await fallback.route(downloadUrl, route => route.abort());
   for (const [path, count, status] of [
-    ['/?lang=en', 3, 'Download started'],
-    ['/install/?lang=en', 2, 'Download started'],
-    ['/guides/mac-menu-bar-overflow/?lang=en', 2, 'Download started'],
-    ['/guides/mac-menu-bar-managers/?lang=en', 2, 'Download started'],
-    ['/zh/?lang=zh', 3, '已开始下载'],
-    ['/zh/install/?lang=zh', 2, '已开始下载'],
-    ['/zh/guides/mac-menu-bar-overflow/?lang=zh', 2, '已开始下载'],
-    ['/zh/guides/mac-menu-bar-managers/?lang=zh', 2, '已开始下载']
+    ['/?lang=en', 2, 'Download started'],
+    ['/install/?lang=en', 1, 'Download started'],
+    ['/guides/mac-menu-bar-overflow/?lang=en', 1, 'Download started'],
+    ['/guides/mac-menu-bar-managers/?lang=en', 1, 'Download started'],
+    ['/zh/?lang=zh', 2, '已开始下载'],
+    ['/zh/install/?lang=zh', 1, '已开始下载'],
+    ['/zh/guides/mac-menu-bar-overflow/?lang=zh', 1, '已开始下载'],
+    ['/zh/guides/mac-menu-bar-managers/?lang=zh', 1, '已开始下载']
   ]) {
     await fallback.goto(origin + path);
+    const navDownload = fallback.locator('.nav-download a[data-glass-host]');
+    assert.equal(await navDownload.getAttribute('href', { timeout: 2000 }), downloadUrl);
+    await Promise.all([fallback.waitForRequest(downloadUrl), navDownload.press('Enter')]);
+    assert.equal(fallback.url(), origin + path);
+
     const buttons = fallback.locator('[data-glass="download"] button');
     await buttons.nth(count - 1).waitFor();
     assert.equal(await buttons.count(), count);

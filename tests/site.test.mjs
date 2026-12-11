@@ -112,6 +112,7 @@ test('small informational labels meet WCAG AA contrast', () => {
     ['Preview caption', muted, mist],
     ['Compatibility note', muted, paper],
     ['Text links', blue, mist],
+    ['Quiet glass button text', color('ink'), color('control-fill')],
     ['Download text', paper, blue]
   ]) {
     const values = [luminance(foreground), luminance(background)].sort((a, b) => a - b);
@@ -179,7 +180,7 @@ test('both homepages prerender the product preview, download and FAQ', () => {
       assert.ok(html.includes(`href="/assets/${video}"`), `Missing fallback link to ${video}`);
     }
     assert.match(html, /data-glass="faq"[\s\S]+?<details>/);
-    for (const [, href] of html.matchAll(/data-glass="download"[^>]+data-href="([^"]+)"/g)) {
+    for (const [, href] of html.matchAll(/data-glass="(?:navdownload|download)"[^>]+data-href="([^"]+)"/g)) {
       assert.match(href, directDownload);
     }
     assert.match(html, /<video[^>]*preload="none"/);
