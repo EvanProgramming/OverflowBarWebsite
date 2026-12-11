@@ -8,6 +8,20 @@ import {
 } from '../components/liquid-glass/glass-accordion';
 import { messages, type Copy, type Language } from './copy';
 
+function Download({ href, copy }: { href: string; copy: Copy }) {
+  const [Action, setAction] = useState<typeof import('./download-action').default>();
+  useEffect(() => {
+    import('./download-action').then(({ default: Component }) => setAction(() => Component), () => {
+      // The direct link is usable if the animation bundle fails to load.
+    });
+  }, []);
+
+  if (Action) return <Action href={href} copy={copy} />;
+  return <a className="download-button" href={href} download>
+    {copy.download}<svg className="icon" aria-hidden="true"><use href="#i-download" /></svg>
+  </a>;
+}
+
 type Frame = Copy['states'][number]['value'];
 type Playback = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'error';
 const recording = '/assets/reveal.mp4';
@@ -325,9 +339,8 @@ export function island(name: string, language: Language, href?: string) {
   const copy = messages[language];
   switch (name) {
     case 'download':
-      return <GlassButton asChild material="tinted" size="lg" className="download-button">
-        <a href={href}>{copy.download}<span aria-hidden="true">↓</span></a>
-      </GlassButton>;
+      if (!href) throw new Error('The download action requires a direct asset URL');
+      return <Download href={href} copy={copy} />;
     case 'preview':
       return <ProductPreview copy={copy} />;
     case 'features':

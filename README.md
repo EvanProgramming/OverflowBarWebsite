@@ -31,7 +31,7 @@ Recording metadata did not establish exact app/macOS versions. No claim that the
 
 ## Product accuracy
 
-Review installation, permissions, troubleshooting, and release-check reports in the application repository when updating copy. Do not infer runtime compatibility from a universal build or a deployment target. Primary download links intentionally point to the latest stable release; the site does not query GitHub at runtime.
+Review installation, permissions, troubleshooting, and release-check reports in the application repository when updating copy. Do not infer runtime compatibility from a universal build or a deployment target. Downloads go directly to the stable release's universal DMG. Local builds use the URL in `site.config.json`, while Pages resolves the latest stable release at build time and checks daily for a new disk image.
 
 Application licensing and upstream notices are linked from every page. Product source: https://github.com/EvanProgramming/OverflowBar.
 

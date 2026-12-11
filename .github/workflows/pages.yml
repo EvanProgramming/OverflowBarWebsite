@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
 permissions:
   contents: read
 concurrency:
@@ -11,21 +13,51 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.release.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve the latest stable disk image
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          download="$(gh api repos/EvanProgramming/OverflowBar/releases/latest --jq '
+            .tag_name as $tag | .assets[] |
+            select(.state == "uploaded" and .name == ("OverflowBar-" + ($tag | ltrimstr("v")) + ".dmg")) |
+            .browser_download_url
+          ')"
+          test -n "$download"
+          printf 'download=%s\n' "$download" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] &&
+            homepage="$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' https://overflowbar.top/)" &&
+            [[ "$homepage" == *"\"downloadUrl\":\"$download\""* ]]; then
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.release.outputs.publish == 'true'
         with:
           node-version: '24'
       - run: npm ci
+        if: steps.release.outputs.publish == 'true'
       - name: Build static website
+        if: steps.release.outputs.publish == 'true'
+        env:
+          OVERFLOWBAR_DOWNLOAD_URL: ${{ steps.release.outputs.download }}
         run: npm run build
       - name: Check site and domain
+        if: steps.release.outputs.publish == 'true'
         run: npm test
       - uses: actions/upload-pages-artifact@v3
+        if: steps.release.outputs.publish == 'true'
         with:
           path: dist
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

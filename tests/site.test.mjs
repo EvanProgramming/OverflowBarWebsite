@@ -7,6 +7,7 @@ import { gzipSync } from 'node:zlib';
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const origin = JSON.parse(readFileSync(join(root, 'site.config.json'))).origin;
+const directDownload = /^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v([\d.]+)\/OverflowBar-\1\.dmg$/;
 const routes = ['', 'install/', 'help/', 'guides/mac-menu-bar-overflow/', 'guides/mac-menu-bar-managers/'];
 const read = path => existsSync(path) ? readFileSync(path, 'utf8') : '';
 
@@ -24,7 +25,9 @@ test('each public route has complete, uniquely described HTML without JavaScript
     const description = html.match(/name="description" content="([^"]+)"/)?.[1];
     assert.ok(title && description);
     titles.add(title); descriptions.add(description);
-    assert.match(html, /https:\/\/github.com\/EvanProgramming\/OverflowBar\/releases\/latest/);
+    const downloadLinks = [...html.matchAll(/<a[^>]+href="([^"]+)"[^>]*\bdownload=""/g)];
+    assert.ok(downloadLinks.length > 0, 'Missing direct download link on /' + route);
+    for (const [, href] of downloadLinks) assert.match(href, directDownload);
     for (const [, json] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
       assert.doesNotThrow(() => JSON.parse(json));
       assert.ok(!json.includes('aggregateRating'));
@@ -122,7 +125,7 @@ test('the LLM summary documents verified product facts and only canonical public
   const summary = read(join(dist, 'llms.txt'));
   for (const fact of ['Accessibility permission is required', 'Screen Recording permission is optional', 'macOS 15 and macOS 26', 'macOS 27 and later', 'not notarized', 'GPL-3.0', 'Ice', 'Thaw', 'does not provide search', 'overflowbar.top']) assert.ok(summary.includes(fact), 'Missing verified LLM fact: ' + fact);
   for (const route of routes) assert.ok(summary.includes(origin + '/' + route), 'Missing canonical page: /' + route);
-  assert.ok(summary.includes('https://github.com/EvanProgramming/OverflowBar/releases/latest'));
+  assert.match(summary.match(/Latest official download: (\S+)/)?.[1] ?? '', directDownload);
   assert.ok(!summary.includes('profiles, or a global toggle shortcut coming soon'));
 });
 
@@ -168,7 +171,9 @@ test('both homepages prerender the product preview, download and FAQ', () => {
       assert.ok(html.includes(`href="/assets/${video}"`), `Missing fallback link to ${video}`);
     }
     assert.match(html, /data-glass="faq"[\s\S]+?<details>/);
-    assert.match(html, /data-glass="download"[\s\S]+?href="https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/latest"/);
+    for (const [, href] of html.matchAll(/data-glass="download"[^>]+data-href="([^"]+)"/g)) {
+      assert.match(href, directDownload);
+    }
     assert.match(html, /<video[^>]*preload="none"/);
     assert.doesNotMatch(html, /src="[^"]*\.mp4"/);
   }

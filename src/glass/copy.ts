@@ -1,6 +1,8 @@
 export const messages = {
   en: {
     download: 'Download for Mac',
+    downloadPending: 'Starting download…',
+    downloadStarted: 'Download started',
     preview: 'Second row preview',
     play: 'Play demo',
     pause: 'Pause demo',
@@ -50,6 +52,8 @@ export const messages = {
   },
   'zh-CN': {
     download: '下载 Mac 版',
+    downloadPending: '正在启动下载…',
+    downloadStarted: '已开始下载',
     preview: '第二排预览',
     play: '播放演示',
     pause: '暂停演示',

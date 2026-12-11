@@ -206,8 +206,8 @@ async function verify(browser, name, origin) {
     'All three feature stories are available without JavaScript');
   assert.equal(await plain.locator('#how-it-works article img').count(), 7);
   assert.equal(await plain.getByRole('link', { name: 'Play feature video' }).count(), 3);
-  assert.equal(await plain.getByRole('link', { name: 'Download for Mac' }).first().getAttribute('href'),
-    'https://github.com/EvanProgramming/OverflowBar/releases/latest');
+  const downloadUrl = await plain.getByRole('link', { name: 'Download for Mac' }).first().getAttribute('href');
+  assert.match(downloadUrl, /^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v([\d.]+)\/OverflowBar-\1\.dmg$/);
   await plain.getByText('Which permissions does it need?', { exact: true }).click();
   await plain.getByText('Accessibility lets OverflowBar arrange', { exact: false }).waitFor();
   for (const prefix of ['', 'zh/']) {
@@ -228,7 +228,34 @@ async function verify(browser, name, origin) {
   await fallback.getByAltText('The Mac menu bar with the OverflowBar second row closed.').waitFor();
   await fallback.getByRole('button', { name: 'Next feature' }).click();
   await fallback.locator('#how-it-works [data-glass-accordion-panel][data-open]').getByRole('heading', { name: 'Reveal icons on demand' }).waitFor();
-  console.log(`${name}: 10 routes at four widths, both 404s, keyboard, video, feature accordion, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
+
+  await fallback.route(downloadUrl, route => route.abort());
+  for (const [path, count, status] of [
+    ['/?lang=en', 3, 'Download started'],
+    ['/install/?lang=en', 2, 'Download started'],
+    ['/guides/mac-menu-bar-overflow/?lang=en', 2, 'Download started'],
+    ['/guides/mac-menu-bar-managers/?lang=en', 2, 'Download started'],
+    ['/zh/?lang=zh', 3, '已开始下载'],
+    ['/zh/install/?lang=zh', 2, '已开始下载'],
+    ['/zh/guides/mac-menu-bar-overflow/?lang=zh', 2, '已开始下载'],
+    ['/zh/guides/mac-menu-bar-managers/?lang=zh', 2, '已开始下载']
+  ]) {
+    await fallback.goto(origin + path);
+    const buttons = fallback.locator('[data-glass="download"] button');
+    await buttons.nth(count - 1).waitFor();
+    assert.equal(await buttons.count(), count);
+    for (let index = 0; index < count; index++) {
+      const button = buttons.nth(index);
+      const [request] = await Promise.all([fallback.waitForRequest(downloadUrl), button.press('Enter')]);
+      assert.equal(request.method(), 'GET');
+      assert.equal(fallback.url(), origin + path);
+      const success = button.and(fallback.locator('[data-state="success"]'));
+      await success.waitFor();
+      assert.equal(await success.getByRole('status').textContent(), status);
+      assert.equal(await fallback.locator('canvas[data-sweep-band]').count(), 0);
+    }
+  }
+  console.log(`${name}: 10 routes at four widths, both 404s, downloads, keyboard, video, feature accordion, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
 }
 
 async function verifyFeatureVideo(page, panel, file) {

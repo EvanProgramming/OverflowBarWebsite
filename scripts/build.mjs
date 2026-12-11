@@ -8,6 +8,10 @@ import { metadata, translateLayout, localizeLinks } from './localization.mjs';
 const root = resolve(import.meta.dirname, '..');
 const config = JSON.parse(readFileSync(join(root, 'site.config.json'), 'utf8'));
 if (!/^https:\/\/[^/]+$/.test(config.origin)) throw new Error('Set the actual HTTPS Site origin in site.config.json');
+config.download = process.env.OVERFLOWBAR_DOWNLOAD_URL ?? config.download;
+if (!/^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v([\d.]+)\/OverflowBar-\1\.dmg$/.test(config.download)) {
+  throw new Error('Set the official stable OverflowBar DMG URL');
+}
 if (!/^[a-f0-9]{32}$/.test(config.indexNowKey)) throw new Error('Set a 32-character lowercase hexadecimal IndexNow key in site.config.json');
 const output = join(root, 'dist');
 rmSync(output, { recursive: true, force: true });
@@ -44,6 +48,8 @@ try {
 }
 const noticeFiles = [
   ['Liquid Glass UI', 'src/components/liquid-glass/LICENSE'],
+  ['Glimm', 'src/components/liquid-glass/LICENSE-glimm'],
+  ['Distortion Waves', 'src/components/liquid-glass/LICENSE-distortion-waves'],
   ['Cal Sans', 'node_modules/@fontsource/cal-sans/LICENSE'],
   ['Geist', 'node_modules/@fontsource-variable/geist/LICENSE'],
   ['Geist Mono', 'node_modules/@fontsource/geist-mono/LICENSE'],
@@ -96,7 +102,8 @@ for (const page of [...pages, ...localizedPages]) {
 const urls = [...pages, ...localizedPages].filter(page => !page.notFound).map(page => '<url><loc>' + config.origin + '/' + page.path + '</loc></url>').join('');
 writeFileSync(join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>\n');
 writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + config.origin + '/sitemap.xml\n');
-writeFileSync(join(output, 'llms.txt'), readFileSync(join(root, 'src/llms.txt'), 'utf8').replaceAll('{{ORIGIN}}', config.origin));
+writeFileSync(join(output, 'llms.txt'), readFileSync(join(root, 'src/llms.txt'), 'utf8')
+  .replaceAll('{{ORIGIN}}', config.origin).replaceAll('{{DOWNLOAD}}', config.download));
 writeFileSync(join(output, config.indexNowKey + '.txt'), config.indexNowKey + '\n');
 writeFileSync(join(output, 'CNAME'), new URL(config.origin).hostname + '\n');
 writeFileSync(join(output, '.nojekyll'), '');
