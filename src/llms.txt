@@ -4,14 +4,14 @@
 
 ## Product
 
-- Select supported menu bar items in Settings, enable hiding, then use the OverflowBar arrow to open the second row.
+- Move supported icons into Second Row in Menu Bar Layout and click Apply. Click the OverflowBar symbol to open the row.
 - It does not manage every icon obscured by a MacBook notch. Protected controls and items without a safe, stable identity are excluded.
 - It does not provide search, saved visibility profiles, or a global toggle shortcut.
 
 ## Compatibility and permissions
 
 - The current release targets macOS 15 and macOS 26 with a universal Apple silicon and Intel build. Physical macOS 15 and Intel testing is incomplete.
-- Native icon management is disabled on macOS 27 and later; runtime behavior on those versions has not been tested.
+- A macOS 27 preview uses per-app Menu Bar switches where available. Physical testing on macOS 27 is pending.
 - Accessibility permission is required for arrangement and activation. Screen Recording permission is optional and enables live previews.
 - Captures stay on your Mac. The updater contacts GitHub for updates.
 - Community builds are not notarized.

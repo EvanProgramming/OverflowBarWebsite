@@ -132,7 +132,7 @@ test('GitHub Pages output uses the owned domain and excludes temporary review pa
 
 test('the LLM summary documents verified product facts and only canonical public pages', () => {
   const summary = read(join(dist, 'llms.txt'));
-  for (const fact of ['Accessibility permission is required', 'Screen Recording permission is optional', 'macOS 15 and macOS 26', 'macOS 27 and later', 'not notarized', 'GPL-3.0', 'Ice', 'Thaw', 'does not provide search', 'overflowbar.top']) assert.ok(summary.includes(fact), 'Missing verified LLM fact: ' + fact);
+  for (const fact of ['Accessibility permission is required', 'Screen Recording permission is optional', 'macOS 15 and macOS 26', 'macOS 27 preview', 'not notarized', 'GPL-3.0', 'Ice', 'Thaw', 'does not provide search', 'overflowbar.top']) assert.ok(summary.includes(fact), 'Missing verified LLM fact: ' + fact);
   for (const route of routes) assert.ok(summary.includes(origin + '/' + route), 'Missing canonical page: /' + route);
   assert.match(summary.match(/Latest official download: (\S+)/)?.[1] ?? '', directDownload);
   assert.ok(!summary.includes('profiles, or a global toggle shortcut coming soon'));
@@ -156,7 +156,7 @@ test('the guide states icon support limits and links to help and compatibility',
 
 test('the manager comparison is sourced, transparent, and accurate for OverflowBar', () => {
   const html = read(join(dist, 'guides/mac-menu-bar-managers/index.html'));
-  for (const text of ['Mac menu bar managers', 'OverflowBar team', '31 October 2026', 'Bartender', 'Ice', 'Thaw', 'Hidden Bar', 'Screen Recording', 'macOS 27 and later', 'does not provide item search']) assert.ok(html.includes(text), 'Missing comparison fact: ' + text);
+  for (const text of ['Mac menu bar managers', 'OverflowBar team', '31 October 2026', 'Bartender', 'Ice', 'Thaw', 'Hidden Bar', 'Screen Recording', 'macOS 27 preview', 'does not provide item search']) assert.ok(html.includes(text), 'Missing comparison fact: ' + text);
   for (const link of ['https://www.macbartender.com/', 'https://icemenubar.app/', 'https://github.com/thaw-app/Thaw', 'https://github.com/dwarvesf/hidden']) assert.ok(html.includes(link), 'Missing primary product source: ' + link);
   assert.match(html, /rel="canonical" href="https:\/\/overflowbar\.top\/guides\/mac-menu-bar-managers\/"/);
   assert.ok(read(join(dist, 'sitemap.xml')).includes('https://overflowbar.top/guides/mac-menu-bar-managers/'));
