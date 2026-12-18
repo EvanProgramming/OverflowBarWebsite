@@ -142,6 +142,92 @@ a.download-button {
   color: var(--muted);
 }
 .hero-compatibility a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+/* A still from the film's key set. The entire print is the play target. */
+.film-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  width: min(100%, 55rem);
+  aspect-ratio: 88 / 29;
+  padding: 1.5rem 6%;
+  overflow: hidden;
+  border-radius: clamp(1.35rem, 3vw, 1.9rem);
+  color: #101d43;
+  background: #eeede9;
+}
+.film-cover picture, .film-link::after { position: absolute; inset: 0; }
+.film-cover picture { z-index: -1; }
+.film-cover img { width: 100%; height: 100%; object-fit: cover; }
+.film-copy { display: grid; justify-items: start; gap: 1rem; }
+#film-title { font: 650 clamp(2.6rem, 5.2vw, 3.35rem)/.98 var(--font-sans); letter-spacing: -.05em; }
+#film-title em { display: block; color: #2149c6; font: italic 1.16em/1 "New York", Georgia, serif; letter-spacing: -.055em; }
+html[lang="zh-CN"] #film-title em { display: inline; font: inherit; }
+.film-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  padding: .6rem 1rem;
+  color: white;
+  background: #111e41;
+  border-radius: 100px;
+  font-weight: 550;
+  font-size: .925rem;
+}
+.film-link::after { content: ""; }
+.film-cover .film-link:hover { text-decoration: none; background: #2149c6; }
+.film-time { color: #d1dfff; font: 400 .8rem ui-monospace, monospace; }
+.film-mobile { display: none; }
+@media (max-width: 43rem) {
+  .film-cover { aspect-ratio: 4 / 3; padding: 7% 4%; align-items: flex-start; justify-content: center; }
+  .film-copy { justify-items: center; gap: .65rem; }
+  #film-title { font-size: clamp(1.85rem, 9vw, 3rem); }
+  #film-title em { display: inline; }
+}
+@media (max-width: 48rem), (max-width: 60rem) and (pointer: coarse) {
+  .film-link:not(.film-mobile) { display: none; }
+  .film-mobile { display: inline-flex; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .film-cover picture { transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+  .film-cover:hover picture { transform: scale(1.025); }
+  .film-link { transition: background-color .2s; }
+}
+
+html:has(.film-player[open]) { overflow: hidden; }
+.film-player {
+  --room: calc(100dvh - 8rem);
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  width: min(94vw, 80rem, var(--room) * 16 / 9);
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  color: white;
+  color-scheme: dark;
+  background: #0c0d11;
+  border: none;
+  border-radius: 1rem;
+}
+.film-player.portrait { width: min(94vw, var(--room) * 9 / 16); aspect-ratio: 9 / 16; }
+.film-player::backdrop { background: rgb(5 8 18 / 94%); }
+.film-player video { width: 100%; height: 100%; border-radius: inherit; }
+.film-player button {
+  position: absolute;
+  bottom: calc(100% + .5rem);
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: 300 2rem/1 var(--font-sans);
+  background: #ffffff29;
+  cursor: pointer;
+}
+.film-player :focus-visible { outline-color: white; }
+.film-player p { padding: 1.5rem; text-align: center; }
+.film-player a { color: white; text-decoration: underline; }
+
 .hero-preview { width: min(100%, 55rem); }
 .preview-card {
   padding: clamp(.75rem, 2vw, 1.35rem);
@@ -365,6 +451,8 @@ a.download-button {
     padding-inline-end: 1.15rem;
     white-space: normal;
   }
+  /* How it works remains in the sticky mobile navigation. */
+  .hero-link { display: none; }
   .hero-compatibility { margin-top: .7rem; }
   .preview-media { aspect-ratio: 2.06; }
   .preview-media:not(.preview-media-menu) :is(img, video) {
@@ -380,6 +468,8 @@ a.download-button {
   .footer-grid nav { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); row-gap: 1rem; }
 }
 @media (max-width: 24rem) {
+  .film-cover { padding-top: 4.5%; }
+  .film-copy { gap: .35rem; }
   .preview-controls [role="radio"] { padding-inline: .55rem; font-size: .78rem; }
   .feature-media-controls [role="radio"] { padding-inline: .5rem; font-size: .81rem; }
 }

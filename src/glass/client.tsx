@@ -1,4 +1,5 @@
 import { hydrateRoot } from 'react-dom/client';
+import { enhanceFilm } from './film';
 import { island } from './islands';
 import '../site.css';
 
@@ -10,3 +11,6 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-glass]')) {
     identifierPrefix: node.dataset.glassId
   });
 }
+
+const player = document.querySelector<HTMLDialogElement>('.film-player');
+if (player) enhanceFilm(player);

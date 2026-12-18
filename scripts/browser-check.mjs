@@ -22,6 +22,7 @@ try {
       ? { channel: process.env.CHROMIUM_CHANNEL } : {};
     const browser = await engine[name].launch(launchOptions);
     try {
+      await verifyFilm(browser, name, origin);
       await verify(browser, name, origin);
     } finally {
       await browser.close();
@@ -37,13 +38,17 @@ async function verify(browser, name, origin) {
   const pageErrors = [];
   const initialRequests = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  const record = request => initialRequests.push(request.url());
+  const record = request => initialRequests.push(request);
   page.on('request', record);
   await page.goto(origin);
   await page.getByRole('radio', { name: 'Open', exact: true }).waitFor();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${output}/${name}-home-desktop.png`, animations: 'disabled' });
-  assert.ok(initialRequests.every(url => url.startsWith(origin + '/') && !url.endsWith('.mp4')),
+  // WebKit includes same-origin blob URLs in its network events.
+  assert.ok(initialRequests.every(request => {
+    const url = new URL(request.url());
+    return url.origin === origin && request.resourceType() !== 'media' && !url.pathname.endsWith('.mp4');
+  }),
     'First paint uses only same-origin assets and loads no video');
   page.off('request', record);
   const groups = page.getByRole('radiogroup');
@@ -206,6 +211,10 @@ async function verify(browser, name, origin) {
     'All three feature stories are available without JavaScript');
   assert.equal(await plain.locator('#how-it-works article img').count(), 7);
   assert.equal(await plain.getByRole('link', { name: 'Play feature video' }).count(), 3);
+  const fallbackFilm = plain.locator('.film-link:visible');
+  assert.equal(await fallbackFilm.getAttribute('href'), '/assets/film/one-more-row.mp4');
+  await plain.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await fallbackFilm.getAttribute('href'), '/assets/film/one-more-row-portrait.mp4');
   const downloadUrl = await plain.getByRole('link', { name: 'Download for Mac' }).first().getAttribute('href');
   assert.match(downloadUrl, /^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v([\d.]+)\/OverflowBar-\1\.dmg$/);
   await plain.getByText('Which permissions does it need?', { exact: true }).click();
@@ -271,4 +280,52 @@ async function verifyFeatureVideo(page, panel, file) {
     return video && video.currentTime > 0;
   }, path);
   assert.equal(await panel.locator('video').evaluate(video => video.controls && video.muted), true);
+}
+
+async function verifyFilm(browser, name, origin) {
+  for (const mobile of [false, true]) {
+    const viewport = mobile ? { width: 390, height: 844 } : { width: 1440, height: 980 };
+    const page = await browser.newPage({ viewport, locale: 'en-US', hasTouch: mobile, isMobile: mobile });
+    const requests = [];
+    page.on('request', r => { if (r.url().includes('/assets/film/')) requests.push(new URL(r.url()).pathname); });
+    const file = '/assets/film/one-more-row' + (mobile ? '-portrait' : '') + '.mp4';
+    const label = name + (mobile ? '-mobile' : '-desktop');
+    await page.goto(origin + (mobile ? '/zh/' : '/'));
+    const link = page.locator('.film-link:visible');
+    await page.locator('.film-link[aria-haspopup=dialog]:visible').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${output}/${label}-cover.png` });
+    assert.equal(await link.getAttribute('href'), file);
+    assert.deepEqual(requests, ['/assets/film/cover' + (mobile ? '-small' : '') + '.webp']);
+    const dialog = page.getByRole('dialog');
+    const video = dialog.locator('video');
+    if (mobile) await link.tap();
+    else await link.press('Enter');
+    await dialog.waitFor();
+    await page.waitForFunction(() => document.querySelector('.film-player video').currentTime > .1, null, { timeout: 8000 });
+    assert.equal(await video.evaluate(v => new URL(v.src).pathname), file);
+    assert.equal(await video.evaluate(v => v.controls && v.playsInline && !v.muted), true);
+    assert.equal(await video.evaluate(v => v.videoHeight > v.videoWidth), mobile);
+    assert.ok(requests.filter(url => url.endsWith('.mp4')).every(url => url === file));
+    await video.evaluate(v => { v.currentTime = 6.9; v.pause(); });
+    await page.waitForFunction(() => !document.querySelector('.film-player video').seeking);
+    if (mobile) await page.waitForFunction(() => document.querySelector('.film-player track').readyState === 2);
+    await page.screenshot({ path: `${output}/${label}-film.png` });
+    if (mobile) {
+      await page.setViewportSize({ width: 844, height: 390 });
+      assert.equal(await video.evaluate(v => new URL(v.src).pathname), file);
+      await dialog.getByRole('button').click();
+      await page.setViewportSize(viewport);
+    } else {
+      await page.keyboard.press('Escape');
+      assert.ok(await link.evaluate(el => el === document.activeElement));
+    }
+    await page.waitForSelector('.film-player video:not([src])', { state: 'attached' });
+    await page.route('**' + file, route => route.abort());
+    await link.click();
+    await dialog.getByRole('alert').waitFor({ timeout: 8000 });
+    assert.equal(await dialog.getByRole('link').evaluate(a => new URL(a.href).pathname), file);
+    await dialog.getByRole('button').click();
+    await page.close();
+  }
 }

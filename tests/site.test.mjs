@@ -68,6 +68,7 @@ test('media and page enhancements remain within lightweight transfer budgets', (
   assert.ok(gzipSync(js).length < 150 * 1024, 'Glass enhancement exceeds its transfer budget');
   for (const file of [
     'reveal.mp4', 'selection.mp4', 'original-menu.mp4',
+    'film/one-more-row.mp4', 'film/one-more-row-portrait.mp4',
     'feature-media/reveal-demo.mp4', 'feature-media/original-menu-demo.mp4'
   ]) {
     const path = join(dist, 'assets', file);
@@ -185,5 +186,15 @@ test('both homepages prerender the product preview, download and FAQ', () => {
     }
     assert.match(html, /<video[^>]*preload="none"/);
     assert.doesNotMatch(html, /src="[^"]*\.mp4"/);
+  }
+});
+
+test('film covers fit the initial load and both cuts can start progressively', () => {
+  for (const [cover, budget] of [['cover.webp', 30], ['cover-small.webp', 18]]) {
+    assert.ok(statSync(join(dist, 'assets/film', cover)).size < budget * 1024);
+  }
+  for (const suffix of ['', '-portrait']) {
+    const bytes = readFileSync(join(dist, 'assets/film', 'one-more-row' + suffix + '.mp4'));
+    assert.ok(bytes.indexOf('moov') > 0 && bytes.indexOf('moov') < bytes.indexOf('mdat'));
   }
 });

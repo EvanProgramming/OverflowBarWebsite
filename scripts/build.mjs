@@ -18,6 +18,10 @@ rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
 cpSync(join(root, 'assets'), join(output, 'assets'), { recursive: true });
 if (config.googleVerificationFile) copyFileSync(join(root, config.googleVerificationFile), join(output, config.googleVerificationFile));
+const filmPreload = [
+  '<link rel="preload" href="/assets/film/cover-small.webp" as="image" media="(max-width: 43rem)" fetchpriority="high">',
+  '<link rel="preload" href="/assets/film/cover.webp" as="image" media="(width > 43rem)" fetchpriority="high">'
+].join('\n  ');
 const template = readFileSync(join(root, 'src/layout.html'), 'utf8');
 // The HTML generator owns routing and metadata. Vite compiles shared glass assets.
 const viteOptions = { root, configFile: false, resolve: { alias: { '@': join(root, 'src') } } };
@@ -77,7 +81,7 @@ for (const page of [...pages, ...localizedPages]) {
   const graph = [{ '@type': 'WebSite', '@id': localeHome + '#website', name: config.product, url: localeHome, inLanguage: language }];
   if (page.source === 'home') graph.push({ '@type': 'SoftwareApplication', '@id': config.origin + '/#software', name: config.product, url: config.origin + '/', description: chinese ? page.description : 'A free, open-source menu bar manager for Mac with a second row for selected supported icons.', applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS 15 and macOS 26; macOS 27 preview', isAccessibleForFree: true, license: config.repository + '/blob/main/LICENSE', downloadUrl: config.download, sameAs: config.repository, image: config.origin + '/assets/social-preview.png', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: config.download } });
   if (originalPath && !page.notFound) graph.push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'OverflowBar', item: localeHome }, { '@type': 'ListItem', position: 2, name: page.label, item: url }] });
-  const values = { CONTENT: readFileSync(join(root, 'src', chinese ? 'zh' : '', page.source + '.html'), 'utf8'), TITLE: page.title.replaceAll('&', '&amp;'), DESCRIPTION: page.description.replaceAll('&', '&amp;'), CANONICAL: url, ORIGIN: config.origin, DOWNLOAD: config.download, REPOSITORY: config.repository, ROBOTS: page.notFound ? 'noindex, follow' : 'index, follow', BODY_CLASS: page.source === 'home' ? 'home-page' : 'document-page', PRELOAD: page.source === 'home' ? '<link rel="preload" href="/assets/row-open.webp" as="image" fetchpriority="high">' : '', SCHEMA: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c') };
+  const values = { CONTENT: readFileSync(join(root, 'src', chinese ? 'zh' : '', page.source + '.html'), 'utf8'), TITLE: page.title.replaceAll('&', '&amp;'), DESCRIPTION: page.description.replaceAll('&', '&amp;'), CANONICAL: url, ORIGIN: config.origin, DOWNLOAD: config.download, REPOSITORY: config.repository, ROBOTS: page.notFound ? 'noindex, follow' : 'index, follow', BODY_CLASS: page.source === 'home' ? 'home-page' : 'document-page', PRELOAD: page.source === 'home' ? filmPreload : '', SCHEMA: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c') };
   let html = chinese ? localizeLinks(translateLayout(template)) : template;
   if (chinese) values.CONTENT = localizeLinks(values.CONTENT);
   const alternateEn = config.origin + '/' + originalPath;

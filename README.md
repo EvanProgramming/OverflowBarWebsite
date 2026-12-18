@@ -45,3 +45,9 @@ GitHub Actions builds and tests the site, then deploys `dist/` to GitHub Pages w
 English URLs are retained; Chinese equivalents live under /zh/. Both are fully rendered at build time with self-canonical URLs, reciprocal hreflang links, localized metadata and internal navigation. Screenshots remain authentic, and English app control names in Chinese setup instructions refer to the actual application UI.
 
 The small language script runs in the head. A valid ?lang=en or ?lang=zh choice is saved in localStorage. Explicit /zh/ URLs stay Chinese unless the query explicitly selects another language. English entry pages use the saved choice, then the first supported language in navigator.languages, then a Chinese-region time zone only if browser languages cannot identify English or Chinese. All other cases default to English. No IP lookup, geolocation permission, or external language service is used. Storage/Intl failures are handled. Switching languages preserves the equivalent page and fragment. Chinese currently means Simplified Chinese (zh-Hans); zh-TW browser preferences also select this version.
+
+## One More Row
+
+The homepages use two custom WebP stills from the launch film's 3D scene. Keep the responsive preload in `scripts/build.mjs` in sync with the picture sources. Phone layouts link directly to the portrait cut, including when JavaScript is unavailable. The dialog attaches just the chosen video and localized WebVTT track on activation and releases both on close.
+
+The 24-second web editions in `assets/film/` use H.264 at 60 fps, 1280 × 720 and 720 × 1280, with stereo AAC. They were encoded from the 4K and portrait masters using Lanczos scaling, two-pass x264 at 540 kbps, 128 kbps AAC and MP4 fast start. Each stays under the site's 2 MiB video budget. Keep the masters outside the deployment.

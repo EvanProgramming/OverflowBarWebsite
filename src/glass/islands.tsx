@@ -112,7 +112,7 @@ function ProductPreview({ copy }: { copy: Copy }) {
         </div>
         <div className={`preview-media${frame === 'menu' ? ' preview-media-menu' : ''}`}>
           <img src={`/assets/${current.image}`} alt={current.alt} width={1440} height={640}
-            fetchPriority={frame === 'open' ? 'high' : 'auto'} hidden={showVideo} />
+            loading="lazy" hidden={showVideo} />
           <video ref={videoRef} preload="none" muted playsInline width={1440} height={640}
             hidden={!showVideo} aria-label={copy.video}
             onPlaying={() => {

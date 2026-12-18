@@ -8,6 +8,26 @@
     </div>
     <div class="hero-compatibility"><span>macOS 15 &amp; 26 · Apple silicon &amp; Intel</span><a href="/install/#compatibility">Check compatibility</a></div>
   </div>
+  <div class="film-cover">
+    <picture>
+      <source media="(max-width: 43rem)" srcset="/assets/film/cover-small.webp">
+      <img src="/assets/film/cover.webp" width="1760" height="580" fetchpriority="high" alt="">
+    </picture>
+    <div class="film-copy">
+      <p id="film-title">One More <em>Row</em></p>
+      <a class="film-link" href="/assets/film/one-more-row.mp4" aria-describedby="film-title">
+        <span class="play-mark" aria-hidden="true"></span>Watch the film <span class="film-time">0:24</span>
+      </a>
+      <a class="film-link film-mobile" href="/assets/film/one-more-row-portrait.mp4" aria-describedby="film-title">
+        <span class="play-mark" aria-hidden="true"></span>Watch the film <span class="film-time">0:24</span>
+      </a>
+    </div>
+  </div>
+  <dialog class="film-player" aria-labelledby="film-title">
+    <button type="button" aria-label="Close film" autofocus>×</button>
+    <video preload="none" controls playsinline aria-label="One More Row" data-captions="/assets/film/en.vtt"></video>
+    <p role="alert" hidden>The film couldn’t play. <a>Open the video directly</a></p>
+  </dialog>
   <div class="hero-preview">
     <div data-glass="preview"></div>
   </div>

@@ -8,6 +8,26 @@
     </div>
     <div class="hero-compatibility"><span>macOS 15 和 26 · Apple 芯片与 Intel</span><a href="/install/#compatibility">查看兼容性</a></div>
   </div>
+  <div class="film-cover">
+    <picture>
+      <source media="(max-width: 43rem)" srcset="/assets/film/cover-small.webp">
+      <img src="/assets/film/cover.webp" width="1760" height="580" fetchpriority="high" alt="">
+    </picture>
+    <div class="film-copy">
+      <p id="film-title">多<em>一排</em></p>
+      <a class="film-link" href="/assets/film/one-more-row.mp4" aria-describedby="film-title">
+        <span class="play-mark" aria-hidden="true"></span>观看短片 <span class="film-time">0:24</span>
+      </a>
+      <a class="film-link film-mobile" href="/assets/film/one-more-row-portrait.mp4" aria-describedby="film-title">
+        <span class="play-mark" aria-hidden="true"></span>观看短片 <span class="film-time">0:24</span>
+      </a>
+    </div>
+  </div>
+  <dialog class="film-player" aria-labelledby="film-title">
+    <button type="button" aria-label="关闭短片" autofocus>×</button>
+    <video preload="none" controls playsinline aria-label="多一排" data-captions="/assets/film/zh.vtt"></video>
+    <p role="alert" hidden>短片播放失败。 <a>直接打开视频</a></p>
+  </dialog>
   <div class="hero-preview">
     <div data-glass="preview"></div>
   </div>
