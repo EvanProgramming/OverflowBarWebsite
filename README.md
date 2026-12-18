@@ -27,7 +27,7 @@ The app icon comes from the official OverflowBar repository. Product media is de
 - Settings and selection: export-1792813725484.mp4.
 - Original menu: authentic screen region of overflowbar-review-v4.1.mp4.
 
-Recording metadata did not establish exact app/macOS versions. No claim that the footage independently verifies a particular release is made. Interface and capability claims were checked against the published v1.5.1 source.
+Recording metadata did not establish exact app/macOS versions. No claim that the footage independently verifies a particular release is made. The installation guide reflects current release compatibility, including verified macOS 27 support in OverflowBar 1.6.0. [Installation and compatibility](https://overflowbar.top/install/#compatibility)
 
 ## Product accuracy
 
