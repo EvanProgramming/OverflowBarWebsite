@@ -9,6 +9,7 @@ export const metadata = {
 export const layoutWords = {
   'Skip to content': '跳转到正文', 'OverflowBar home': 'OverflowBar 首页', 'Main navigation': '主导航',
   'How it works': '使用方式', 'Install': '安装', 'Help': '帮助', 'Download for Mac': '下载 Mac 版',
+  'Star on GitHub': '在 GitHub 加星', 'Star': '加星',
   'A little more room for your Mac.': '为你的 Mac 多留一点空间。', 'Free. Open source. Made for macOS.': '免费、开源，专为 macOS 而作。',
   'Get started': '开始使用', 'Guides': '指南', 'Project': '项目',
   'Footer': '页脚导航', 'Download': '下载', 'Install &amp; compatibility': '安装与兼容性', 'Troubleshooting': '故障排查',

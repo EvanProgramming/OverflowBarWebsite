@@ -1,7 +1,5 @@
 export const messages = {
   en: {
-    starOnGitHub: 'Star on GitHub',
-    starCompact: 'Star',
     download: 'Download for Mac',
     downloadPending: 'Starting download…',
     downloadStarted: 'Download started',
@@ -53,8 +51,6 @@ export const messages = {
     ]
   },
   'zh-CN': {
-    starOnGitHub: '在 GitHub 加星',
-    starCompact: '加星',
     download: '下载 Mac 版',
     downloadPending: '正在启动下载…',
     downloadStarted: '已开始下载',

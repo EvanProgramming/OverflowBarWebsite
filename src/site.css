@@ -44,7 +44,7 @@ main { min-width: 0; }
 [hidden] { display: none !important; }
 a { color: var(--blue); text-underline-offset: .2em; }
 p, li, figcaption { overflow-wrap: break-word; }
-a:hover:not(.download-button, .nav-download-button, .nav-star-button) { text-decoration: underline; }
+a:hover:not(.download-button, .nav-download-button) { text-decoration: underline; }
 :where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 h1, h2, h3 { color: var(--ink); margin: 0; }
 h1, h2 { font: 650 1em/1.06 var(--font-sans); letter-spacing: -.05em; text-wrap: balance; }
@@ -81,8 +81,8 @@ html[lang="zh-CN"] :is(h1, h2, .feature-copy h3) { letter-spacing: -.025em; line
 .brand { display: inline-flex; width: fit-content; min-height: 44px; align-items: center; gap: .5rem; color: var(--ink); font: 400 1.14rem/1 "Cal Sans", var(--font-sans); white-space: nowrap; text-decoration: none; }
 .brand img { flex: none; }
 .main-navigation { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(.55rem, 2vw, 1.85rem); }
-.main-navigation a:not(.nav-star-button), .language-switch a { display: inline-flex; align-items: center; min-height: 44px; color: var(--body); font-size: .875rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
-.nav-star-button { min-height: 44px; padding-inline: .75rem; }
+.main-navigation a, .language-switch a { display: inline-flex; align-items: center; min-height: 44px; color: var(--body); font-size: .875rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.nav-star-link { gap: .4rem; }
 .github-mark { fill: currentColor; }
 .nav-star-compact { display: none; }
 .language-switch { display: flex; align-items: center; gap: .35rem; color: var(--muted); }
@@ -94,7 +94,7 @@ html[lang="zh-CN"] :is(h1, h2, .feature-copy h3) { letter-spacing: -.025em; line
   background-color: var(--download-fill);
   color: white;
 }
-.nav-download-button, .nav-star-button, .copy-button {
+.nav-download-button, .copy-button {
   background-color: var(--control-fill);
   color: var(--ink);
 }
@@ -490,7 +490,7 @@ html:has(.film-player[open]) { overflow: hidden; }
     backdrop-filter: none;
   }
   body [data-glass-host].download-button { background: var(--download-fill) !important; }
-  body [data-glass-host]:is(.nav-download-button, .nav-star-button, .copy-button) { background: var(--control-fill) !important; }
+  body [data-glass-host]:is(.nav-download-button, .copy-button) { background: var(--control-fill) !important; }
   [data-glass-host][role="radiogroup"] { background: var(--control-fill); }
   [data-glass-host] [data-glass-highlight] { background: var(--paper); opacity: 1; }
   [data-glass-host][data-glass-ready] [data-glass-fallback] { visibility: visible; }

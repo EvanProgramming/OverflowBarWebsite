@@ -47,7 +47,10 @@
       <a class="brand" href="/" aria-label="OverflowBar home"><img src="/assets/app-icon.png" width="38" height="38" alt=""><span>OverflowBar</span></a>
       <nav class="main-navigation" aria-label="Main navigation">
         <a href="/#how-it-works">How it works</a><a href="/install/">Install</a><a href="/help/">Help</a>
-        <span data-glass="navstar" data-href="{{REPOSITORY}}"></span>
+        <a class="nav-star-link" href="{{REPOSITORY}}" aria-label="Star on GitHub">
+          <svg class="github-mark" width="16" height="16" aria-hidden="true"><use href="#i-github"/></svg>
+          <span class="nav-star-label">Star on GitHub</span><span class="nav-star-compact">Star</span>
+        </a>
       </nav>
       {{LANGUAGE_SWITCH}}
       <div class="nav-download"><span data-glass="navdownload" data-href="{{DOWNLOAD}}"></span></div>
