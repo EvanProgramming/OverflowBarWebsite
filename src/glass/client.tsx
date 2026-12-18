@@ -3,14 +3,28 @@ import { enhanceFilm } from './film';
 import { island } from './islands';
 import '../site.css';
 
+const player = document.querySelector<HTMLDialogElement>('.film-player');
+if (player) enhanceFilm(player);
+
 const language = document.documentElement.lang === 'zh-CN' ? 'zh-CN' : 'en';
-for (const node of document.querySelectorAll<HTMLElement>('[data-glass]')) {
-  // A visitor may already be using the native disclosure while the bundle loads.
-  if (node.dataset.glass === 'faq' && (node.contains(document.activeElement) || node.querySelector('details[open]'))) continue;
+function enhance(node: HTMLElement) {
+  // Leave native controls alone if a visitor started using them before hydration.
+  if (node.contains(document.activeElement) || node.querySelector('details[open]')) return;
   hydrateRoot(node, island(node.dataset.glass!, language, node.dataset.href), {
     identifierPrefix: node.dataset.glassId
   });
 }
 
-const player = document.querySelector<HTMLDialogElement>('.film-player');
-if (player) enhanceFilm(player);
+// The static pages already have working downloads, screenshots and disclosures.
+// Avoid starting offscreen glass renderers while the first screen is loading.
+const nearby = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    nearby.unobserve(target);
+    enhance(target as HTMLElement);
+  }
+}, { rootMargin: '320px 0px' });
+for (const node of document.querySelectorAll<HTMLElement>('[data-glass]')) {
+  if (node.dataset.glass === 'copy') enhance(node);
+  else nearby.observe(node);
+}

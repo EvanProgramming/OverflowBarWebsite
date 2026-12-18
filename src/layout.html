@@ -10,8 +10,9 @@
   <link rel="canonical" href="{{CANONICAL}}">
   {{ALTERNATES}}
   <meta property="og:locale" content="{{OG_LOCALE}}">
+  <meta property="og:locale:alternate" content="{{OTHER_LOCALE}}">
   <meta name="robots" content="{{ROBOTS}}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{{OG_TYPE}}">
   <meta property="og:site_name" content="OverflowBar">
   <meta property="og:title" content="{{TITLE}}">
   <meta property="og:description" content="{{DESCRIPTION}}">
@@ -24,12 +25,13 @@
   <meta name="twitter:title" content="{{TITLE}}">
   <meta name="twitter:description" content="{{DESCRIPTION}}">
   <meta name="twitter:image" content="{{ORIGIN}}/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="OverflowBar. Give your menu bar a second row. A real second row open beneath the Mac menu bar.">
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/app-icon.png">
-  <script src="/assets/language.js?v={{LANGUAGE_HASH}}"></script>
+  <script defer src="/assets/language.js?v={{LANGUAGE_HASH}}"></script>
   {{BUNDLE}}
   {{PRELOAD}}
-  <script type="application/ld+json">{{SCHEMA}}</script>
+  {{SCHEMA}}
 </head>
 <body class="{{BODY_CLASS}}">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -62,7 +64,12 @@
       <div class="footer-brand"><a class="brand" href="/"><img src="/assets/app-icon.png" width="44" height="44" alt=""><span>OverflowBar</span></a><p>Free. Open source. Made for macOS.</p></div>
       <nav aria-label="Footer">
         <div><h2>Get started</h2><a href="{{DOWNLOAD}}" download>Download</a><a href="/install/">Install &amp; compatibility</a><a href="/help/">Troubleshooting</a></div>
-        <div><h2>Guides</h2><a href="/guides/mac-menu-bar-overflow/">Mac menu bar guide</a><a href="/guides/mac-menu-bar-managers/">Compare managers</a></div>
+        <div><h2>Guides</h2>
+          <a href="/guides/hide-menu-bar-icons-mac/">Hide menu bar icons</a>
+          <a href="/guides/mac-menu-bar-overflow/">MacBook notch fixes</a>
+          <a href="/guides/macos-27-menu-bar/">macOS 27 menu bar</a>
+          <a href="/guides/mac-menu-bar-managers/">Compare menu bar managers</a>
+        </div>
         <div><h2>Project</h2><a href="{{REPOSITORY}}">GitHub</a><a href="{{REPOSITORY}}/blob/main/PRIVACY.md">Privacy</a><a href="{{REPOSITORY}}/blob/main/LICENSE">License</a></div>
       </nav>
     </div>

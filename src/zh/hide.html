@@ -1,0 +1,49 @@
+<div class="document-shell">
+  <nav class="breadcrumbs" aria-label="面包屑导航"><a href="/">OverflowBar</a><span aria-hidden="true">/</span><span aria-current="page">隐藏菜单栏图标</span></nav>
+  <header class="document-header guide-header">
+    <h1>Mac 怎么隐藏菜单栏图标？</h1>
+    <p>从来不用的图标，可以在系统设置或应用里关掉。偶尔还要点开的菜单，可以收进第二排，应用照常运行。</p>
+    <p class="article-meta">OverflowBar 团队 · 更新于 {{UPDATED}}</p>
+  </header>
+  <div class="document-layout">
+    <aside class="document-toc"><p>本指南内容</p><nav aria-label="本页导航">
+      <a href="#system">系统图标</a><a href="#apps">应用图标</a><a href="#second-row">收进第二排</a><a href="#undo">恢复图标</a>
+    </nav></aside>
+    <article class="document-content">
+      <section id="system">
+        <h2>先去掉重复的系统图标</h2>
+        <p>如果你平时都从控制中心连接耳机，可以先把菜单栏上的蓝牙图标去掉。蓝牙仍然开着。</p>
+        <ul>
+          <li><strong>macOS 26 和 27</strong>　打开<strong>系统设置 → 菜单栏</strong>，取消勾选“蓝牙”。像“声音”这样的控件，还可以设成仅在使用时显示。</li>
+          <li><strong>macOS 15</strong>　打开<strong>系统设置 → 控制中心</strong>，找到“蓝牙”，选择“不在菜单栏中显示”。</li>
+        </ul>
+        <p>打开控制中心，确认还能找到蓝牙。如果只想收起几个图标，就不用改“自动隐藏和显示菜单栏”，那个选项会影响整条菜单栏。其他控件的选项见 Apple 的<a href="https://support.apple.com/zh-cn/guide/mac-help/mchlad96d366/mac">菜单栏设置说明</a>。</p>
+      </section>
+      <section id="apps">
+        <h2>不退出应用，只隐藏它的图标</h2>
+        <p>先打开应用窗口，免得图标消失后找不到设置入口。在应用的“通用”或“外观”里找找“在菜单栏中显示”之类的选项，关闭后再从“应用程序”打开一次，确认能回到设置。</p>
+        <p>较新的 macOS 也可以到<strong>系统设置 → 菜单栏</strong>，看看下方的应用列表里有没有它。如果偶尔还要点图标查看同步进度或暂停任务，可以试试下面的方法。</p>
+      </section>
+      <section id="second-row">
+        <h2>把偶尔用的菜单收进第二排</h2>
+        <p>先让应用继续显示图标，这样菜单栏管理工具才能找到它。下面的例子把“邮件”留在菜单栏，将“音乐”和“快捷指令”收进第二排。</p>
+        <ol>
+          <li><a href="/install/">安装 OverflowBar</a>，允许辅助功能权限，点 <strong>Continue（继续）</strong>。如果应用已经在运行，右键点它的图标，选 <strong>Edit Layout…（编辑布局）</strong>。</li>
+          <li>在 <strong>Menu Bar Layout（菜单栏布局）</strong> 里勾选对应的 <strong>Second Row（第二排）</strong>，也可以直接在上方预览里拖动。点 <strong>Apply（应用）</strong> 或按 ⌘ Return。</li>
+          <li>点一下 OverflowBar 图标展开第二排，再点图标就能打开原来的菜单。展开后也可以用方向键选择，按回车打开，按 Esc 收起。</li>
+        </ol>
+        <figure class="document-figure app-shot">
+          <img src="/assets/layout-preview.webp" width="620" height="451" alt="菜单栏布局中，音乐和快捷指令已勾选第二排，邮件未勾选" loading="lazy">
+          <figcaption>点击 Apply 之前，可以先在上方预览里看看哪些图标会移动。</figcaption>
+        </figure>
+        <p>macOS 15 和 26 可以单独选择受支持的图标。<a href="/guides/macos-27-menu-bar/">macOS 27 上，同一应用的多个图标可能共用一个开关</a>。部分系统控件只能由 macOS 管理。</p>
+      </section>
+      <section id="undo">
+        <h2>怎么把图标放回来？</h2>
+        <p>在哪里关掉，就回到哪里打开。系统图标在系统设置里重新勾选，应用图标在应用里恢复。用 OverflowBar 收起的图标，移回 <strong>Menu Bar（菜单栏）</strong> 再点 <strong>Apply</strong> 就行。</p>
+        <p>如果只在切换到某些应用时才看不到图标，先<a href="/guides/mac-menu-bar-overflow/">检查 MacBook 刘海旁边的空间</a>。如果整排图标都打不开，可以<a href="/help/#missing-row">按这几步找回第二排</a>。</p>
+      </section>
+      <div class="document-next"><p>还需要搜索图标、切换布局，或者只想一键收起？</p><a href="/guides/mac-menu-bar-managers/">对比五款 Mac 菜单栏管理工具 <span aria-hidden="true">→</span></a></div>
+    </article>
+  </div>
+</div>

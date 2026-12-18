@@ -37,14 +37,22 @@ Application licensing and upstream notices are linked from every page. Product s
 
 ## Deployment
 
-GitHub Actions builds and tests the site, then deploys `dist/` to GitHub Pages when changes reach `main`. After deployment, the workflow notifies IndexNow about the ten public English and Chinese URLs; an accepted notification does not mean a search engine has indexed them.
+GitHub Actions builds and tests the site, then deploys `dist/` to GitHub Pages when changes reach `main`. After deployment, the workflow sends IndexNow the same public URLs used to build the sitemap. Acceptance confirms delivery only. Check indexing separately in Google Search Console and Bing Webmaster Tools.
+
+## Search and publishing
+
+Add each pair of English and Chinese pages to `scripts/pages.mjs`. Use an original title and description for each language. Update the editorial date when the page changes substantially. The sitemap, visible guide dates and structured data use this date, so avoid advancing it on routine builds. Guide pages should include a visible byline and `{{UPDATED}}`. Only specify an article image that readers can see on the page.
+
+Link each guide from the homepage and relevant instructions. Use the same fragment IDs for corresponding sections in both languages. The build localizes internal links. Run `npm test` to check sitemap coverage, metadata, translations, sections, and download URLs. Run `TEST_BROWSERS=chromium,webkit npm run test:browser` with both Playwright engines installed for responsive, accessibility and interaction checks.
+
+The layout, setup and second-row illustrations are WebP exports of the sample screens in [OverflowBar 1.6.0](https://github.com/EvanProgramming/OverflowBar/tree/v1.6.0/docs/assets). They illustrate controls only. The older feature tour includes a previous version of Settings.
 
 
 ## English and Simplified Chinese
 
 English URLs are retained; Chinese equivalents live under /zh/. Both are fully rendered at build time with self-canonical URLs, reciprocal hreflang links, localized metadata and internal navigation. Screenshots remain authentic, and English app control names in Chinese setup instructions refer to the actual application UI.
 
-The small language script runs in the head. A valid ?lang=en or ?lang=zh choice is saved in localStorage. Explicit /zh/ URLs stay Chinese unless the query explicitly selects another language. English entry pages use the saved choice, then the first supported language in navigator.languages, then a Chinese-region time zone only if browser languages cannot identify English or Chinese. All other cases default to English. No IP lookup, geolocation permission, or external language service is used. Storage/Intl failures are handled. Switching languages preserves the equivalent page and fragment. Chinese currently means Simplified Chinese (zh-Hans); zh-TW browser preferences also select this version.
+The language switcher uses ordinary links between canonical pages. A deferred script preserves query parameters and section links, accepts legacy `?lang=en` and `?lang=zh` links, and remembers a manual choice for return visits to the root. Deep links open in the language indicated by the URL. Storage is optional. Browser language and time zone no longer trigger redirects.
 
 ## One More Row
 

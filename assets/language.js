@@ -1,42 +1,36 @@
 (() => {
   'use strict';
-  const supported = ['/', '/install/', '/help/', '/guides/mac-menu-bar-overflow/', '/guides/mac-menu-bar-managers/'];
+  // Clean, static links work without JS. Keep older ?lang= links working too.
+  const links = document.querySelectorAll('[data-language]');
+  if (!links.length || !document.querySelector('link[rel="alternate"][hreflang]')) return;
   const url = new URL(location.href);
-  const chinesePath = url.pathname.startsWith('/zh/');
-  const basePath = chinesePath ? url.pathname.slice(3) : url.pathname;
-  if (!supported.includes(basePath)) return;
-  let preference = url.searchParams.get('lang');
-  if (preference !== 'en' && preference !== 'zh') preference = null;
-  const explicitPreference = preference;
-  try {
-    if (preference) localStorage.setItem('overflowbar.language', preference);
-    else {
-      const saved = localStorage.getItem('overflowbar.language');
-      if (saved === 'en' || saved === 'zh') preference = saved;
-    }
-  } catch { /* Language links still work when storage is unavailable. */ }
-  if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
-    for (const link of document.querySelectorAll('[data-language]')) {
+  const explicit = url.searchParams.get('lang');
+  const key = 'overflowbar.language';
+  const remember = language => {
+    try { localStorage.setItem(key, language); } catch { /* Storage is optional. */ }
+  };
+  const updateLinks = () => {
+    for (const link of links) {
       const target = new URL(link.href);
-      for (const [key, value] of url.searchParams) if (key !== 'lang') target.searchParams.append(key, value);
-      target.hash = url.hash;
+      target.search = location.search;
+      target.searchParams.delete('lang');
+      target.hash = location.hash;
       link.href = target.href;
     }
-  });
-  // A shared Chinese URL is explicit; a saved preference never overrides it.
-  if (chinesePath && !explicitPreference) return;
-  let language = preference;
-  if (!language) {
-    for (const value of (navigator.languages?.length ? navigator.languages : [navigator.language])) {
-      const code = String(value || '').toLowerCase().split(/[-_]/)[0];
-      if (code === 'en' || code === 'zh') { language = code; break; }
-    }
+  };
+  updateLinks();
+  window.addEventListener('hashchange', updateLinks);
+  for (const link of links) {
+    link.addEventListener('click', () => remember(link.dataset.language));
   }
-  if (!language) {
-    let zone = '';
-    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
-    language = ['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Chungking', 'Asia/Harbin', 'Asia/Urumqi', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Macao', 'Asia/Taipei'].includes(zone) ? 'zh' : 'en';
+  let preference;
+  if (explicit === 'en' || explicit === 'zh') {
+    remember(explicit);
+    preference = explicit;
+  } else if (url.pathname === '/') {
+    // Only a visitor's own choice can redirect a return visit to the homepage.
+    try { preference = localStorage.getItem(key); } catch { /* Use the requested URL. */ }
   }
-  const destination = language === 'zh' ? '/zh' + basePath : basePath;
-  if (destination !== url.pathname) { url.pathname = destination; location.replace(url.href); }
+  const target = Array.from(links).find(link => link.dataset.language === preference);
+  if (target && new URL(target.href).pathname !== url.pathname) location.replace(target.href);
 })();

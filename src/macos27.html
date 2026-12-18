@@ -1,0 +1,48 @@
+<div class="document-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">OverflowBar</a><span aria-hidden="true">/</span><span aria-current="page">macOS 27 menu bar</span></nav>
+  <header class="document-header guide-header">
+    <h1>Managing menu bar icons on macOS 27</h1>
+    <p>OverflowBar 1.6.0 works on macOS 27. It uses the switches in System Settings → Menu Bar, so two icons from the same app can move together.</p>
+    <p class="article-meta">By the OverflowBar team · Updated {{UPDATED}}</p>
+  </header>
+  <div class="document-layout">
+    <aside class="document-toc"><p>IN THIS GUIDE</p><nav aria-label="On this page">
+      <a href="#switches">App switches</a><a href="#upgrade">After upgrading</a><a href="#opening">Opening a menu</a><a href="#restore">Restore originals</a>
+    </nav></aside>
+    <article class="document-content">
+      <section id="switches">
+        <h2>Can I hide just one of two icons?</h2>
+        <p>Check <strong>System Settings → Menu Bar → Allow in the Menu Bar</strong>. If a sync app has a status icon and a transfer shortcut under one switch, OverflowBar moves both to the same row. You can still click them separately. To remove just the shortcut, check the app’s own preferences.</p>
+        <p>A helper can appear under its parent app’s name. If there is no matching switch, OverflowBar leaves the icons alone. You can adjust supported system controls directly in <a href="https://support.apple.com/guide/mac-help/mchlad96d366/mac">Apple’s Menu Bar settings</a>.</p>
+      </section>
+      <section id="upgrade">
+        <h2>Set up a layout after upgrading from macOS 15 or 26</h2>
+        <ol>
+          <li>Launch the apps whose icons you want to organize. Confirm their icons are enabled. If you’re starting fresh, <a href="/install/#permissions">finish Accessibility setup</a> first.</li>
+          <li>Right-click the OverflowBar symbol and choose <strong>Edit Layout…</strong>. Choose the apps for <strong>Second Row</strong> again. Your previous per-icon layout stays saved for the earlier systems.</li>
+          <li>Try one app first. Choose <strong>Apply</strong>, click the OverflowBar symbol, then open each of that app’s menus before moving the next app.</li>
+        </ol>
+        <figure class="document-figure app-shot compact-shot">
+          <img src="/assets/second-row-redesign.webp" width="440" height="172" alt="OverflowBar second row with five icons followed by Edit Layout and Settings" loading="lazy">
+          <figcaption>To add the two buttons on the right, open Settings → General and turn on “Show Edit Layout and Settings in the second row.”</figcaption>
+        </figure>
+        <p>The second row uses app artwork on macOS 27. Granting Screen Recording won’t change it into a live status preview. Keep icons you need to monitor, like upload progress, visible in the main menu bar.</p>
+      </section>
+      <section id="opening">
+        <h2>Why does the original icon reappear?</h2>
+        <p>OverflowBar can temporarily reveal the original icon to open its menu. It checks the icon’s position before clicking it and can also use its Accessibility action. If the app gives macOS little information about its menu, pressing Escape or clicking elsewhere can hide the icon again.</p>
+        <p>If OverflowBar cannot open the menu reliably, it leaves the icon available for a manual click. Automatic visibility changes can close System Settings, even if it was already open. Finish any other settings changes before applying a layout.</p>
+      </section>
+      <section id="restore">
+        <h2>Restore the original menu bar</h2>
+        <ul>
+          <li>To keep one app visible, move it back to <strong>Menu Bar</strong> in the editor and click <strong>Apply</strong>.</li>
+          <li>To undo visibility changes, use <strong>Layout Actions → Restore Originals</strong> or quit OverflowBar normally. Quitting keeps your saved choices.</li>
+          <li>If a restart interrupted recovery, reopen OverflowBar. You can also turn the app’s switch back on under <strong>System Settings → Menu Bar</strong>.</li>
+        </ul>
+        <p>See the <a href="{{REPOSITORY}}/blob/main/RELEASE_NOTES_MACOS27.md">macOS 27 support notes</a> for implementation details or <a href="/help/#supported-icons">check why an app is missing from the editor</a>.</p>
+      </section>
+      <div class="document-next"><p>Choosing a menu bar manager for macOS 27?</p><a href="/guides/mac-menu-bar-managers/#choose">Compare the apps and their download options <span aria-hidden="true">→</span></a></div>
+    </article>
+  </div>
+</div>

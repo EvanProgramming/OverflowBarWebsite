@@ -4,7 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import { createHash } from 'node:crypto';
-import { metadata, translateLayout, localizeLinks } from './localization.mjs';
+import { translateLayout, localizeLinks } from './localization.mjs';
+import { localizedPages, publicPages } from './pages.mjs';
+import { structuredData } from './metadata.mjs';
 const root = resolve(import.meta.dirname, '..');
 const config = JSON.parse(readFileSync(join(root, 'site.config.json'), 'utf8'));
 if (!/^https:\/\/[^/]+$/.test(config.origin)) throw new Error('Set the actual HTTPS Site origin in site.config.json');
@@ -63,38 +65,37 @@ const noticeFiles = [
 ];
 writeFileSync(join(output, 'third-party-licenses.txt'),
   noticeFiles.map(([name, file]) => name + '\n\n' + readFileSync(join(root, file), 'utf8').trim()).join('\n\n'));
-const pages = [
-  { path: '', source: 'home', title: 'OverflowBar — Mac Menu Bar Manager with a Second Row', description: 'Organize a crowded Mac menu bar with a second row for selected icons. OverflowBar is a free, open-source macOS menu bar manager.', label: 'Home' },
-  { path: 'install/', source: 'install', title: 'Install OverflowBar for Mac — Download & Setup', description: 'Download OverflowBar for macOS 15, 26, and 27. Check verified macOS 27 support, Accessibility requirements, and setup steps.', label: 'Install' },
-  { path: 'help/', source: 'help', title: 'OverflowBar Help — Missing Mac Menu Bar Icons & Fixes', description: 'Troubleshoot missing Mac menu bar icons, the OverflowBar arrow, previews, and permissions. Learn how to restore icons and check compatibility.', label: 'Help' },
-  { path: 'guides/mac-menu-bar-overflow/', source: 'guide', title: 'Mac Menu Bar Icons Hidden by the Notch? | OverflowBar', description: 'Find why Mac menu bar icons disappear near the notch, what macOS settings can do, and how a second-row manager can help with supported icons.', label: 'Mac menu bar overflow' },
-  { path: 'guides/mac-menu-bar-managers/', source: 'comparison', title: 'Mac Menu Bar Managers Compared: Choose What Fits', description: 'Compare Mac menu bar managers by second-row access, search, profiles, automation, permissions, compatibility, and how each workflow differs.', label: 'Mac menu bar manager comparison' },
-  { path: '404.html', source: '404', title: 'Page Not Found — OverflowBar', description: 'Find your way back to OverflowBar, the free and open-source Mac menu bar manager with a second row.', label: 'Page not found', notFound: true }
-];
-const localizedPages = pages.map(page => ({ ...page, path: 'zh/' + page.path, originalPath: page.path, title: metadata[page.source][0], description: metadata[page.source][1], label: metadata[page.source][2], language: 'zh-CN' }));
 const brandAssets = ['app-icon.png', 'favicon.png', 'social-preview.png'].map(name => {
   const hash = createHash('sha256').update(readFileSync(join(root, 'assets', name))).digest('hex').slice(0, 12);
   return ['/assets/' + name, '/assets/' + name + '?v=' + hash];
 });
 const languageHash = createHash('sha256').update(readFileSync(join(root, 'assets/language.js'))).digest('hex').slice(0, 12);
-for (const page of [...pages, ...localizedPages]) {
+for (const page of localizedPages) {
   const chinese = page.language === 'zh-CN';
   const language = chinese ? 'zh-CN' : 'en';
-  const originalPath = chinese ? page.originalPath : page.path;
-  const localeHome = config.origin + (chinese ? '/zh/' : '/');
+  const { originalPath } = page;
   const url = config.origin + '/' + page.path;
-  const graph = [{ '@type': 'WebSite', '@id': localeHome + '#website', name: config.product, url: localeHome, inLanguage: language }];
-  if (page.source === 'home') graph.push({ '@type': 'SoftwareApplication', '@id': config.origin + '/#software', name: config.product, url: config.origin + '/', description: chinese ? page.description : 'A free, open-source menu bar manager for Mac with a second row for selected supported icons.', applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS 15, macOS 26, macOS 27', isAccessibleForFree: true, license: config.repository + '/blob/main/LICENSE', downloadUrl: config.download, sameAs: config.repository, image: config.origin + '/assets/social-preview.png', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: config.download } });
-  if (originalPath && !page.notFound) graph.push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'OverflowBar', item: localeHome }, { '@type': 'ListItem', position: 2, name: page.label, item: url }] });
-  const values = { CONTENT: readFileSync(join(root, 'src', chinese ? 'zh' : '', page.source + '.html'), 'utf8'), TITLE: page.title.replaceAll('&', '&amp;'), DESCRIPTION: page.description.replaceAll('&', '&amp;'), CANONICAL: url, ORIGIN: config.origin, DOWNLOAD: config.download, REPOSITORY: config.repository, ROBOTS: page.notFound ? 'noindex, follow' : 'index, follow', BODY_CLASS: page.source === 'home' ? 'home-page' : 'document-page', PRELOAD: page.source === 'home' ? filmPreload : '', SCHEMA: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c') };
+  const values = {
+    CONTENT: readFileSync(join(root, 'src', chinese ? 'zh' : '', page.source + '.html'), 'utf8'),
+    TITLE: page.title.replaceAll('&', '&amp;'), DESCRIPTION: page.description.replaceAll('&', '&amp;'),
+    CANONICAL: url, ORIGIN: config.origin, DOWNLOAD: config.download, REPOSITORY: config.repository,
+    ROBOTS: page.notFound ? 'noindex, follow' : 'index, follow, max-image-preview:large',
+    BODY_CLASS: page.source === 'home' ? 'home-page' : 'document-page',
+    PRELOAD: page.source === 'home' ? filmPreload : '', SCHEMA: structuredData(page, config),
+    OG_TYPE: page.article ? 'article' : 'website', OTHER_LOCALE: chinese ? 'en_US' : 'zh_CN',
+    UPDATED: page.article ? '<time datetime="' + page.updated + '">' + new Intl.DateTimeFormat(language, {
+      dateStyle: 'long', timeZone: 'UTC'
+    }).format(new Date(page.updated)) + '</time>' : ''
+  };
   let html = chinese ? localizeLinks(translateLayout(template)) : template;
   if (chinese) values.CONTENT = localizeLinks(values.CONTENT);
   const alternateEn = config.origin + '/' + originalPath;
   const alternateZh = config.origin + '/zh/' + originalPath;
   const alternates = page.notFound ? '' : '<link rel="alternate" hreflang="en" href="' + alternateEn + '"><link rel="alternate" hreflang="zh-Hans" href="' + alternateZh + '"><link rel="alternate" hreflang="x-default" href="' + alternateEn + '">';
-  const switcher = '<nav class="language-switch" aria-label="' + (chinese ? '切换语言' : 'Language') + '"><a data-language="en" lang="en" hreflang="en" href="/' + originalPath + '?lang=en"' + (!chinese ? ' aria-current="true"' : '') + '>EN</a><span aria-hidden="true">/</span><a data-language="zh" lang="zh-CN" hreflang="zh-Hans" href="/zh/' + originalPath + '?lang=zh"' + (chinese ? ' aria-current="true"' : '') + '>中文</a></nav>';
+  const languagePath = page.notFound ? '' : originalPath;
+  const switcher = '<nav class="language-switch" aria-label="' + (chinese ? '切换语言' : 'Language') + '"><a data-language="en" lang="en" hreflang="en" href="/' + languagePath + '"' + (!chinese ? ' aria-current="true"' : '') + '>EN</a><span aria-hidden="true">/</span><a data-language="zh" lang="zh-CN" hreflang="zh-Hans" href="/zh/' + languagePath + '"' + (chinese ? ' aria-current="true"' : '') + '>中文</a></nav>';
   html = html.replace('{{LANGUAGE}}', language).replace('{{ALTERNATES}}', alternates).replace('{{LANGUAGE_SWITCH}}', switcher).replace('{{LANGUAGE_HASH}}', languageHash).replace('{{OG_LOCALE}}', chinese ? 'zh_CN' : 'en_US');
-  for (const key of ['CONTENT', 'TITLE', 'DESCRIPTION', 'CANONICAL', 'ORIGIN', 'DOWNLOAD', 'REPOSITORY', 'ROBOTS', 'BODY_CLASS', 'PRELOAD', 'SCHEMA']) html = html.replaceAll('{{' + key + '}}', values[key]);
+  for (const [key, value] of Object.entries(values)) html = html.replaceAll('{{' + key + '}}', value);
   html = html.replace('{{BUNDLE}}', bundleTags);
   for (const [path, versioned] of brandAssets) html = html.replaceAll(path, versioned);
   let islandIndex = 0;
@@ -109,8 +110,10 @@ for (const page of [...pages, ...localizedPages]) {
   mkdirSync(resolve(destination, '..'), { recursive: true });
   writeFileSync(destination, html);
 }
-const urls = [...pages, ...localizedPages].filter(page => !page.notFound).map(page => '<url><loc>' + config.origin + '/' + page.path + '</loc></url>').join('');
-writeFileSync(join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>\n');
+const urls = publicPages.map(page =>
+  '  <url><loc>' + config.origin + '/' + page.path + '</loc><lastmod>' + page.updated + '</lastmod></url>'
+).join('\n');
+writeFileSync(join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n');
 writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + config.origin + '/sitemap.xml\n');
 writeFileSync(join(output, 'llms.txt'), readFileSync(join(root, 'src/llms.txt'), 'utf8')
   .replaceAll('{{ORIGIN}}', config.origin).replaceAll('{{DOWNLOAD}}', config.download));
@@ -119,4 +122,4 @@ writeFileSync(join(output, 'CNAME'), new URL(config.origin).hostname + '\n');
 writeFileSync(join(output, '.nojekyll'), '');
 writeFileSync(join(output, '_headers'), '/assets/*\n  Cache-Control: public, max-age=86400\n  X-Content-Type-Options: nosniff\n/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n');
 if (process.env.QA_PREVIEW === '1') writeFileSync(join(output, '__responsive-review.html'), readFileSync(join(root, 'scripts/mobile-preview.html')));
-console.log('Built ten localized static pages, localized 404 pages, crawl guidance, IndexNow verification, metadata, and product assets.');
+console.log('Built ' + publicPages.length + ' localized static pages, localized 404 pages, crawl guidance, IndexNow verification, metadata, and product assets.');

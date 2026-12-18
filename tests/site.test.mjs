@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const origin = JSON.parse(readFileSync(join(root, 'site.config.json'))).origin;
 const directDownload = /^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v([\d.]+)\/OverflowBar-\1\.dmg$/;
-const routes = ['', 'install/', 'help/', 'guides/mac-menu-bar-overflow/', 'guides/mac-menu-bar-managers/'];
+import { routes, publicPages, indexNowPayload } from '../scripts/pages.mjs';
 const read = path => existsSync(path) ? readFileSync(path, 'utf8') : '';
 
 test('each public route has complete, uniquely described HTML without JavaScript', () => {
@@ -171,8 +171,8 @@ test('the guide states icon support limits and links to help and compatibility',
 
 test('the manager comparison is sourced, transparent, and accurate for OverflowBar', () => {
   const html = read(join(dist, 'guides/mac-menu-bar-managers/index.html'));
-  for (const text of ['Mac menu bar managers', 'OverflowBar team', '31 October 2026', 'Bartender', 'Ice', 'Thaw', 'Hidden Bar', 'Screen Recording', 'macOS 27 support is verified', 'does not provide item search']) assert.ok(html.includes(text), 'Missing comparison fact: ' + text);
-  for (const link of ['https://www.macbartender.com/', 'https://icemenubar.app/', 'https://github.com/thaw-app/Thaw', 'https://github.com/dwarvesf/hidden']) assert.ok(html.includes(link), 'Missing primary product source: ' + link);
+  for (const text of ['Mac menu bar managers', 'OverflowBar team', '<table>', 'Bartender and four free alternatives', '<time datetime=', 'Bartender', 'Ice', 'Thaw', 'Hidden Bar', 'Screen Recording', 'macOS 27 support is verified', 'does not provide item search']) assert.ok(html.includes(text), 'Missing comparison fact: ' + text);
+  for (const link of ['https://www.macbartender.com/', 'https://icemenubar.app/', 'https://github.com/thaw-app/Thaw', 'https://github.com/consolelabs/hidden']) assert.ok(html.includes(link), 'Missing primary product source: ' + link);
   assert.match(html, /rel="canonical" href="https:\/\/overflowbar\.top\/guides\/mac-menu-bar-managers\/"/);
   assert.ok(read(join(dist, 'sitemap.xml')).includes('https://overflowbar.top/guides/mac-menu-bar-managers/'));
 });
@@ -180,11 +180,16 @@ test('the manager comparison is sourced, transparent, and accurate for OverflowB
 test('Pages notifies IndexNow after deployment and reports receipt without claiming indexing', () => {
   const workflow = read(join(root, '.github/workflows/pages.yml'));
   assert.match(workflow, /api\.indexnow\.org\/indexnow/);
-  assert.ok(workflow.includes("key=\"$(node -e 'console.log(JSON.parse(require(\"node:fs\").readFileSync(\"site.config.json\",\"utf8\")).indexNowKey)')\""));
   assert.match(workflow, /200\|202/);
   assert.match(workflow, /accepted notification/);
-  assert.match(workflow, /urlList/);
-  for (const route of routes) assert.ok(workflow.includes(origin + '/' + route));
+  assert.match(workflow, /JSON.stringify\(indexNowPayload\(config\)\)/);
+  const payload = indexNowPayload(JSON.parse(read(join(root, 'site.config.json'))));
+  assert.equal(payload.host, new URL(origin).hostname);
+  assert.equal(payload.keyLocation, origin + '/' + payload.key + '.txt');
+  const urls = [...read(join(dist, 'sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.deepEqual(payload.urlList, urls);
+  assert.equal(new Set(urls).size, publicPages.length);
+  assert.ok(!urls.some(url => /404|[?#]/.test(url)));
 });
 
 test('both homepages prerender the product preview, download and FAQ', () => {

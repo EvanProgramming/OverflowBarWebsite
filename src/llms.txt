@@ -28,4 +28,7 @@
 - Help and troubleshooting: {{ORIGIN}}/help/
 - Mac menu bar overflow guide: {{ORIGIN}}/guides/mac-menu-bar-overflow/
 - Mac menu bar manager comparison: {{ORIGIN}}/guides/mac-menu-bar-managers/
+- Hide and restore Mac menu bar icons: {{ORIGIN}}/guides/hide-menu-bar-icons-mac/
+- macOS 27 menu bar switches and recovery: {{ORIGIN}}/guides/macos-27-menu-bar/
+- Simplified Chinese: {{ORIGIN}}/zh/
 - Latest official download: {{DOWNLOAD}}

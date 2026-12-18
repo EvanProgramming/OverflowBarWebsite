@@ -11,8 +11,8 @@ export const messages = {
     video: 'Recording of OverflowBar opening the second row',
     unavailable: 'The recording could not play. You can still explore the screenshots.',
     states: [
-      { value: 'closed', label: 'Closed', image: 'row-closed.webp', alt: 'The Mac menu bar with the OverflowBar second row closed.', caption: 'Selected icons are tucked behind the menu bar arrow.' },
-      { value: 'open', label: 'Open', image: 'row-open.webp', alt: 'OverflowBar open beneath the Mac menu bar with four selected icons.', caption: 'Click the arrow to bring your selected icons into reach.' },
+      { value: 'closed', label: 'Closed', image: 'row-closed.webp', alt: 'The Mac menu bar with the OverflowBar second row closed.', caption: 'Selected icons are hidden until you open the second row.' },
+      { value: 'open', label: 'Open', image: 'row-open.webp', alt: 'OverflowBar open beneath the Mac menu bar with four selected icons.', caption: 'Click the OverflowBar symbol to reach your selected icons.' },
       { value: 'menu', label: 'Original menu', image: 'original-menu.webp', alt: 'The original Ollama menu opened from an icon in OverflowBar.', caption: 'Choose an icon to open its app’s own menu or popover.' }
     ],
     featureControls: { previous: 'Previous feature', next: 'Next feature', close: 'Close feature' },
@@ -20,7 +20,7 @@ export const messages = {
     features: [
       {
         key: 'choose', title: 'Choose what stays visible',
-        description: 'Pick the supported icons you want to tuck away in OverflowBar Settings. The controls you use every day can stay in the menu bar.',
+        description: 'In Menu Bar Layout, move icons to Second Row and click Apply. Keep everyday controls in the menu bar. The demo shows the earlier settings window.',
         screenshots: [
           { label: 'Settings', alt: 'The Menu Bar pane in OverflowBar Settings.' },
           { label: 'Selected icons', alt: 'A close-up of the checked menu bar icons and the Hide selected icons setting.' }
@@ -28,7 +28,7 @@ export const messages = {
       },
       {
         key: 'reveal', title: 'Reveal icons on demand',
-        description: 'Click the OverflowBar arrow to bring back your selected icons in a second row. You can also enable hover reveal in Settings.',
+        description: 'Click the OverflowBar symbol to show your selected icons in a second row. You can also enable hover reveal in Settings.',
         screenshots: [
           { label: 'Open', alt: 'Five selected icons in the open second row beneath the Mac menu bar.' },
           { label: 'Closed', alt: 'The same menu bar with the second row tucked away.' }
@@ -62,8 +62,8 @@ export const messages = {
     video: 'OverflowBar 展开第二排的录屏',
     unavailable: '录屏暂时无法播放，仍可查看各状态的截图。',
     states: [
-      { value: 'closed', label: '收起', image: 'row-closed.webp', alt: 'OverflowBar 第二排收起时的 Mac 菜单栏。', caption: '选中的图标收在菜单栏箭头后。' },
-      { value: 'open', label: '展开', image: 'row-open.webp', alt: 'OverflowBar 在 Mac 菜单栏下方展开第二排，显示四个已选图标。', caption: '点击箭头，就能看到第二排的已选图标。' },
+      { value: 'closed', label: '收起', image: 'row-closed.webp', alt: 'OverflowBar 第二排收起时的 Mac 菜单栏。', caption: '收起第二排，选中的图标就会隐藏。' },
+      { value: 'open', label: '展开', image: 'row-open.webp', alt: 'OverflowBar 在 Mac 菜单栏下方展开第二排，显示四个已选图标。', caption: '点击 OverflowBar 图标，就能看到第二排。' },
       { value: 'menu', label: '原有菜单', image: 'original-menu.webp', alt: '从 OverflowBar 第二排的图标打开 Ollama 原有菜单。', caption: '点击图标，打开应用原有的菜单或弹出面板。' }
     ],
     featureControls: { previous: '上一项功能', next: '下一项功能', close: '关闭功能介绍' },
@@ -71,7 +71,7 @@ export const messages = {
     features: [
       {
         key: 'choose', title: '常用图标留在原位',
-        description: '在 OverflowBar 设置中选择要收起的受支持图标。每天都用的控件可以继续留在菜单栏。',
+        description: '在 Menu Bar Layout 中把图标移到 Second Row，再点 Apply。常用的图标留在原位。演示里是早期版本的设置窗口。',
         screenshots: [
           { label: '设置', alt: 'OverflowBar 设置中的菜单栏面板。' },
           { label: '已选图标', alt: '已勾选的菜单栏图标及隐藏所选图标的设置。' }
@@ -79,7 +79,7 @@ export const messages = {
       },
       {
         key: 'reveal', title: '需要时展开第二排',
-        description: '点击 OverflowBar 的箭头，选中的图标就会出现在第二排。你也可以在设置里开启悬停展开。',
+        description: '点击 OverflowBar 图标，选中的图标就会出现在第二排。你也可以在设置里开启悬停展开。',
         screenshots: [
           { label: '展开', alt: 'Mac 菜单栏下方展开的第二排显示五个已选图标。' },
           { label: '收起', alt: '同一个菜单栏，第二排已收起。' }

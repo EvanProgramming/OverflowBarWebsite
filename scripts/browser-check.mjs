@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium, webkit } from 'playwright';
+import { routes, publicPages } from './pages.mjs';
 
 const browsers = (process.env.TEST_BROWSERS ?? 'chromium').split(',');
 const engine = { chromium, webkit };
@@ -52,6 +53,7 @@ async function verify(browser, name, origin) {
     'First paint uses only same-origin assets and loads no video');
   page.off('request', record);
   const groups = page.getByRole('radiogroup');
+  await page.locator('#how-it-works').scrollIntoViewIfNeeded();
   await groups.nth(1).waitFor();
   const tabColors = () => groups.evaluateAll(tracks => tracks.map(track => {
     const highlight = track.querySelector('[data-glass-highlight]');
@@ -134,6 +136,7 @@ async function verify(browser, name, origin) {
   assert.equal(await original.evaluate(element => element === document.activeElement), true,
     'Escape returns focus to the feature pill');
 
+  await page.locator('.faq-section').scrollIntoViewIfNeeded();
   await page.getByRole('button', { name: 'Which permissions does it need?' }).click();
   await page.getByText('Accessibility lets OverflowBar arrange', { exact: false }).waitFor();
   const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
@@ -143,10 +146,18 @@ async function verify(browser, name, origin) {
     await page.setViewportSize({ width, height: 940 });
     for (const prefix of ['', 'zh/']) {
       const lang = prefix ? 'zh' : 'en';
-      for (const path of ['', 'install/', 'help/', 'guides/mac-menu-bar-overflow/', 'guides/mac-menu-bar-managers/']) {
+      for (const path of routes) {
         const response = await page.goto(`${origin}/${prefix}${path}?lang=${lang}`);
         assert.equal(response.status(), 200);
         assert.equal(await page.locator('h1').count(), 1);
+        await page.evaluate(() => document.fonts.ready);
+        if (width === 390 && path) {
+          const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+          assert.deepEqual(report.violations.map(failure => [failure.id, failure.nodes.map(node => node.target)]), [], prefix + path);
+          if (path.startsWith('guides/')) {
+            await page.screenshot({ path: `${output}/${name}-${lang}-${path.split('/')[1]}.png`, fullPage: true });
+          }
+        }
         const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
         assert.ok(fits, `Horizontal page overflow at ${prefix}${path} / ${width}px`);
       }
@@ -160,6 +171,7 @@ async function verify(browser, name, origin) {
   await page.getByRole('radio', { name: '收起' }).click();
   await page.getByAltText('OverflowBar 第二排收起时的 Mac 菜单栏。').waitFor();
 
+  await tour.scrollIntoViewIfNeeded();
   const nextChinese = tour.getByRole('button', { name: '下一项功能' });
   await tour.screenshot({ path: `${output}/${name}-features-mobile-zh.png`, animations: 'disabled' });
   await nextChinese.click();
@@ -182,7 +194,12 @@ async function verify(browser, name, origin) {
   await page.getByText('两条命令已复制。').waitFor();
   assert.match(await page.evaluate(() => window.testCopiedCommands), /brew tap[\s\S]+brew install --cask/);
   await page.getByRole('link', { name: 'EN', exact: true }).click();
-  await page.waitForURL('**/install/?lang=en#homebrew');
+  await page.waitForURL('**/install/#homebrew');
+  await page.goto(origin + '/guides/macos-27-menu-bar/?ref=guide');
+  await page.locator('.document-toc a[href="#restore"]').click();
+  await page.getByRole('link', { name: '中文', exact: true }).click();
+  await page.waitForURL('**/zh/guides/macos-27-menu-bar/?ref=guide#restore');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
   assert.deepEqual(pageErrors, [], 'No script errors while opening or using the pages');
 
   const slow = await browser.newPage({ locale: 'en-US' });
@@ -200,6 +217,8 @@ async function verify(browser, name, origin) {
   } finally {
     allowBundle();
   }
+  await slow.locator('.film-link[aria-haspopup="dialog"]:visible').waitFor();
+  await slow.locator('.hero-preview').scrollIntoViewIfNeeded();
   await slow.getByRole('radio', { name: 'Open' }).waitFor();
   assert.equal(await nativeQuestion.evaluate(node => node.parentElement.open && node === document.activeElement), true,
     'A native FAQ opened before the bundle arrives stays open and focused');
@@ -219,6 +238,14 @@ async function verify(browser, name, origin) {
   assert.match(downloadUrl, /^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v([\d.]+)\/OverflowBar-\1\.dmg$/);
   await plain.getByText('Which permissions does it need?', { exact: true }).click();
   await plain.getByText('Accessibility lets OverflowBar arrange', { exact: false }).waitFor();
+  for (const { path, language } of publicPages) {
+    const pageResponse = await plain.goto(origin + '/' + path);
+    assert.equal(pageResponse.status(), 200);
+    assert.equal(await plain.locator('html').getAttribute('lang'), language);
+    assert.equal(await plain.locator('main h1').count(), 1);
+    assert.ok(await plain.locator('main').innerText());
+    assert.equal(await plain.locator('nav.language-switch a[href*="?"]').count(), 0);
+  }
   for (const prefix of ['', 'zh/']) {
     const response = await plain.goto(`${origin}/${prefix}no-such-page`);
     assert.equal(response.status(), 404);
@@ -235,6 +262,7 @@ async function verify(browser, name, origin) {
   await fallback.goto(origin);
   await fallback.getByRole('radio', { name: 'Closed' }).click();
   await fallback.getByAltText('The Mac menu bar with the OverflowBar second row closed.').waitFor();
+  await fallback.locator('#how-it-works').scrollIntoViewIfNeeded();
   await fallback.getByRole('button', { name: 'Next feature' }).click();
   await fallback.locator('#how-it-works [data-glass-accordion-panel][data-open]').getByRole('heading', { name: 'Reveal icons on demand' }).waitFor();
 
@@ -255,6 +283,7 @@ async function verify(browser, name, origin) {
     await Promise.all([fallback.waitForRequest(downloadUrl), navDownload.press('Enter')]);
     assert.equal(fallback.url(), origin + path);
 
+    await fallback.locator('[data-glass="download"]').last().scrollIntoViewIfNeeded();
     const buttons = fallback.locator('[data-glass="download"] button');
     await buttons.nth(count - 1).waitFor();
     assert.equal(await buttons.count(), count);
@@ -269,7 +298,7 @@ async function verify(browser, name, origin) {
       assert.equal(await fallback.locator('canvas[data-sweep-band]').count(), 0);
     }
   }
-  console.log(`${name}: 10 routes at four widths, both 404s, downloads, keyboard, video, feature accordion, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
+  console.log(`${name}: ${publicPages.length} routes at four widths, both 404s, downloads, keyboard, video, feature accordion, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
 }
 
 async function verifyFeatureVideo(page, panel, file) {

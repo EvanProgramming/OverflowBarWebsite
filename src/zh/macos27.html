@@ -1,0 +1,48 @@
+<div class="document-shell">
+  <nav class="breadcrumbs" aria-label="面包屑导航"><a href="/">OverflowBar</a><span aria-hidden="true">/</span><span aria-current="page">macOS 27 菜单栏</span></nav>
+  <header class="document-header guide-header">
+    <h1>macOS 27 怎么<br>管理菜单栏图标？</h1>
+    <p>OverflowBar 1.6.0 已在 macOS 27 上验证。它通过“系统设置 → 菜单栏”里的应用开关来隐藏图标，所以同一个应用的两个图标可能会一起移动。</p>
+    <p class="article-meta">OverflowBar 团队 · 更新于 {{UPDATED}}</p>
+  </header>
+  <div class="document-layout">
+    <aside class="document-toc"><p>本指南内容</p><nav aria-label="本页导航">
+      <a href="#switches">应用开关</a><a href="#upgrade">升级后重新布局</a><a href="#opening">打开原来的菜单</a><a href="#restore">恢复原图标</a>
+    </nav></aside>
+    <article class="document-content">
+      <section id="switches">
+        <h2>同一个应用有两个图标，只能一起隐藏吗？</h2>
+        <p>打开<strong>系统设置 → 菜单栏</strong>，看看应用列表里有几个开关。比如同步工具有一个状态图标，还有一个传输快捷入口，如果它们共用一个开关，OverflowBar 就会把两个图标放到同一排。展开后仍然可以分别点开。只想去掉快捷入口的话，先去同步工具自己的设置里找找。</p>
+        <p>有些辅助程序会列在主应用名下。找不到对应开关时，OverflowBar 会让图标留在原处。系统控件可以参照 Apple 的<a href="https://support.apple.com/zh-cn/guide/mac-help/mchlad96d366/mac">菜单栏设置说明</a>直接调整。</p>
+      </section>
+      <section id="upgrade">
+        <h2>从 macOS 15 或 26 升级后怎么设置？</h2>
+        <ol>
+          <li>先打开要整理的应用，确认它们的菜单栏图标已启用。首次使用时，先<a href="/install/#permissions">完成辅助功能授权</a>。</li>
+          <li>右键点 OverflowBar 图标，选择 <strong>Edit Layout…（编辑布局）</strong>。在 <strong>Second Row（第二排）</strong> 重新选择应用。旧系统上逐个图标保存的布局还在，回到旧系统时可以继续用。</li>
+          <li>先选一个应用试试。点 <strong>Apply（应用）</strong>，再点 OverflowBar 图标展开第二排。确认这个应用的各个菜单都能打开，再继续整理其他应用。</li>
+        </ol>
+        <figure class="document-figure app-shot compact-shot">
+          <img src="/assets/second-row-redesign.webp" width="440" height="172" alt="第二排有五个图标，右侧是编辑布局和设置按钮" loading="lazy">
+          <figcaption>想加上右边这两个按钮，可以在 Settings → General 里打开“Show Edit Layout and Settings in the second row”。</figcaption>
+        </figure>
+        <p>macOS 27 的第二排显示应用图标。即使开启屏幕录制，也不会变成实时状态预览。需要随时看上传进度的话，建议把对应的图标留在原菜单栏。</p>
+      </section>
+      <section id="opening">
+        <h2>为什么点开菜单时，原图标又出现了？</h2>
+        <p>为了打开应用原来的菜单，OverflowBar 有时会临时显示图标，确认位置后再点击。它也可以通过辅助功能打开菜单。如果系统没有提供足够的菜单信息，按 Esc 或点一下其他地方，就能让图标重新收起。</p>
+        <p>遇到无法可靠打开的菜单，图标会留在原处，方便你自己点击。自动更新图标的显示状态时，OverflowBar 可能会关掉已经打开的系统设置窗口。如果你还在调整其他设置，先改完再应用布局。</p>
+      </section>
+      <section id="restore">
+        <h2>恢复原来的菜单栏</h2>
+        <ul>
+          <li>想让某个应用一直显示，把它移回 <strong>Menu Bar（菜单栏）</strong>，点 <strong>Apply</strong>。</li>
+          <li>要撤销显示状态的改动，可以选 <strong>Layout Actions → Restore Originals</strong>，也可以正常退出 OverflowBar。退出后会保留已保存的选择。</li>
+          <li>如果恢复过程中电脑重启了，重新打开 OverflowBar，或者在<strong>系统设置 → 菜单栏</strong>里手动打开对应的应用开关。</li>
+        </ul>
+        <p>更多细节见 <a href="{{REPOSITORY}}/blob/main/RELEASE_NOTES_MACOS27.md">macOS 27 支持说明（英文）</a>。如果列表里找不到某个应用，可以<a href="/help/#supported-icons">检查它的图标能否管理</a>。</p>
+      </section>
+      <div class="document-next"><p>想为 macOS 27 选一款菜单栏管理工具？</p><a href="/guides/mac-menu-bar-managers/#choose">对比五款工具的功能和下载渠道 <span aria-hidden="true">→</span></a></div>
+    </article>
+  </div>
+</div>
