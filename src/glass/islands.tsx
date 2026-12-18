@@ -343,6 +343,15 @@ function CopyCommands({ language }: { language: Language }) {
 export function island(name: string, language: Language, href?: string) {
   const copy = messages[language];
   switch (name) {
+    case 'navstar':
+      if (!href) throw new Error('The GitHub star link requires the repository URL');
+      return <GlassButton asChild material="tinted" pull={false} className="nav-star-button"
+        iconPosition="start" icon={<svg className="github-mark" aria-hidden="true"><use href="#i-github" /></svg>}>
+        <a href={href} aria-label={copy.starOnGitHub}>
+          <span className="nav-star-label">{copy.starOnGitHub}</span>
+          <span className="nav-star-compact">{copy.starCompact}</span>
+        </a>
+      </GlassButton>;
     case 'navdownload':
     case 'download':
       if (!href) throw new Error('The download action requires a direct asset URL');

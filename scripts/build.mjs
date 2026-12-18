@@ -54,6 +54,7 @@ const noticeFiles = [
   ['Liquid Glass UI', 'src/components/liquid-glass/LICENSE'],
   ['Glimm', 'src/components/liquid-glass/LICENSE-glimm'],
   ['Distortion Waves', 'src/components/liquid-glass/LICENSE-distortion-waves'],
+  ['GitHub mark (Primer Octicons)', 'src/licenses/github-octicons.txt'],
   ['Cal Sans', 'node_modules/@fontsource/cal-sans/LICENSE'],
   ['Geist', 'node_modules/@fontsource-variable/geist/LICENSE'],
   ['Geist Mono', 'node_modules/@fontsource/geist-mono/LICENSE'],
