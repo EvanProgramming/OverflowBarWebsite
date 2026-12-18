@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { publicPages, routes } from '../scripts/pages.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -9,6 +10,22 @@ const { origin } = JSON.parse(readFileSync(join(root, 'site.config.json')));
 const output = join(root, 'dist');
 const read = path => readFileSync(join(output, path), 'utf8');
 const html = new Map(publicPages.map(({ path }) => ['/' + path, read(path + 'index.html')]));
+
+test('only production HTTP visits upgrade, preserving paths, query strings and fragments', () => {
+  const insecure = origin.replace('https:', 'http:');
+  for (const [path, doc] of html) {
+    const script = doc.match(/<head>[\s\S]*?<script>([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(script, path);
+    const suffix = path + '?source=readme&lang=zh#setup';
+    for (const base of [insecure, origin, 'http://localhost:4141', 'http://example.test']) {
+      const location = new URL(base + suffix);
+      const redirects = [];
+      location.replace = url => redirects.push(url);
+      runInNewContext(script, { location });
+      assert.deepEqual(redirects, base === insecure ? [origin + suffix] : []);
+    }
+  }
+});
 
 test('the sitemap lists all canonical pages with stable editorial dates', () => {
   const sitemap = read('sitemap.xml');
