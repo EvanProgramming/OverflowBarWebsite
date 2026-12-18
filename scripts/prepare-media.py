@@ -1,6 +1,5 @@
 from pathlib import Path
 import subprocess
-import shutil
 
 root = Path(__file__).resolve().parent.parent
 assets = root / 'assets'
@@ -26,4 +25,3 @@ render(selection, 'selection.mp4', 3.15, 2.5, 'crop=2020:1420:490:230,scale=1120
 still(selection, 'selection.webp', 4.5, 'crop=2020:1420:490:230,scale=1120:-2')
 render(promo, 'original-menu.mp4', 21.4, 4.2, 'crop=1920:680:0:180,scale=1280:-2')
 still(promo, 'original-menu.webp', 24, 'crop=1920:680:0:180,scale=1280:-2')
-shutil.copy('/workspace/OverflowBar/assets/overflowbar-icon.png', assets / 'app-icon.png')

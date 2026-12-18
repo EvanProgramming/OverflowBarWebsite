@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -196,5 +197,19 @@ test('film covers fit the initial load and both cuts can start progressively', (
   for (const suffix of ['', '-portrait']) {
     const bytes = readFileSync(join(dist, 'assets/film', 'one-more-row' + suffix + '.mp4'));
     assert.ok(bytes.indexOf('moov') > 0 && bytes.indexOf('moov') < bytes.indexOf('mdat'));
+  }
+});
+
+test('both languages reference the current brand exports on every page', () => {
+  for (const lang of ['', 'zh/']) {
+    for (const route of [...routes, '404.html']) {
+      const html = read(join(dist, lang, route, route === '404.html' ? '' : 'index.html'));
+      for (const name of ['app-icon', 'favicon', 'social-preview']) {
+        const path = '/assets/' + name + '.png';
+        const hash = createHash('sha256').update(readFileSync(join(dist, path))).digest('hex').slice(0, 12);
+        const uses = html.split(path).slice(1);
+        assert.ok(uses.length && uses.every(use => use.startsWith('?v=' + hash)), lang + route + ' ' + name);
+      }
+    }
   }
 });

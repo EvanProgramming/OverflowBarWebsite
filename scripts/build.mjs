@@ -71,6 +71,10 @@ const pages = [
   { path: '404.html', source: '404', title: 'Page Not Found — OverflowBar', description: 'Find your way back to OverflowBar, the free and open-source Mac menu bar manager with a second row.', label: 'Page not found', notFound: true }
 ];
 const localizedPages = pages.map(page => ({ ...page, path: 'zh/' + page.path, originalPath: page.path, title: metadata[page.source][0], description: metadata[page.source][1], label: metadata[page.source][2], language: 'zh-CN' }));
+const brandAssets = ['app-icon.png', 'favicon.png', 'social-preview.png'].map(name => {
+  const hash = createHash('sha256').update(readFileSync(join(root, 'assets', name))).digest('hex').slice(0, 12);
+  return ['/assets/' + name, '/assets/' + name + '?v=' + hash];
+});
 const languageHash = createHash('sha256').update(readFileSync(join(root, 'assets/language.js'))).digest('hex').slice(0, 12);
 for (const page of [...pages, ...localizedPages]) {
   const chinese = page.language === 'zh-CN';
@@ -91,6 +95,7 @@ for (const page of [...pages, ...localizedPages]) {
   html = html.replace('{{LANGUAGE}}', language).replace('{{ALTERNATES}}', alternates).replace('{{LANGUAGE_SWITCH}}', switcher).replace('{{LANGUAGE_HASH}}', languageHash).replace('{{OG_LOCALE}}', chinese ? 'zh_CN' : 'en_US');
   for (const key of ['CONTENT', 'TITLE', 'DESCRIPTION', 'CANONICAL', 'ORIGIN', 'DOWNLOAD', 'REPOSITORY', 'ROBOTS', 'BODY_CLASS', 'PRELOAD', 'SCHEMA']) html = html.replaceAll('{{' + key + '}}', values[key]);
   html = html.replace('{{BUNDLE}}', bundleTags);
+  for (const [path, versioned] of brandAssets) html = html.replaceAll(path, versioned);
   let islandIndex = 0;
   html = html.replace(/<(span|div) data-glass="([a-z]+)"(?: data-href="([^"]+)")?><\/\1>/g, (_, tag, name, href) => {
     const prefix = 'glass-' + ++islandIndex + '-';
