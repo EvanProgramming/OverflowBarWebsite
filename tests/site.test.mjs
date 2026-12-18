@@ -161,7 +161,7 @@ test('the IndexNow key is a matching 32-character hexadecimal root file', () => 
 
 test('the guide states icon support limits and links to help and compatibility', () => {
   const html = read(join(dist, 'guides/mac-menu-bar-overflow/index.html'));
-  const answer = html.slice(html.indexOf('<article class="document-content">'), html.indexOf('<section id="space">'));
+  const answer = html.slice(html.indexOf('<div class="document-content">'), html.indexOf('<section id="space">'));
   assert.match(answer, /selected supported icons/i);
   assert.match(answer, /cannot manage every icon hidden by a MacBook notch/i);
   assert.match(answer, /protected controls/i);

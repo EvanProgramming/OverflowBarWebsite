@@ -98,13 +98,22 @@ for (const page of localizedPages) {
   for (const [key, value] of Object.entries(values)) html = html.replaceAll('{{' + key + '}}', value);
   html = html.replace('{{BUNDLE}}', bundleTags);
   for (const [path, versioned] of brandAssets) html = html.replaceAll(path, versioned);
+  // React emits its shared styles once per renderToString call. Put one copy in
+  // the document head so the server HTML and the hydrated page agree.
+  const islandStyles = new Set();
   let islandIndex = 0;
   html = html.replace(/<(span|div) data-glass="([a-z]+)"(?: data-href="([^"]+)")?><\/\1>/g, (_, tag, name, href) => {
     const prefix = 'glass-' + ++islandIndex + '-';
     const attributes = href ? ' data-href="' + href + '"' : '';
+    const content = renderIsland(name, language, prefix, href)
+      .replace(/<style\b[^>]*\bdata-precedence="[^"]+"[^>]*>[\s\S]*?<\/style>/g, style => {
+        islandStyles.add(style);
+        return '';
+      });
     return '<' + tag + ' data-glass="' + name + '" data-glass-id="' + prefix + '"' + attributes + '>'
-      + renderIsland(name, language, prefix, href) + '</' + tag + '>';
+      + content + '</' + tag + '>';
   });
+  html = html.replace('</head>', () => [...islandStyles, '</head>'].join('\n'));
   if (/\{\{[A-Z_]+\}\}/.test(html)) throw new Error('Unresolved template value on ' + page.path);
   const destination = page.notFound ? join(output, page.path) : join(output, page.path, 'index.html');
   mkdirSync(resolve(destination, '..'), { recursive: true });

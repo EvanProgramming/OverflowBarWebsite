@@ -133,17 +133,17 @@ function ProductPreview({ copy }: { copy: Copy }) {
         <figcaption className="preview-caption" aria-live="polite">
           {playback === 'error' ? copy.unavailable : current.caption}
         </figcaption>
-        <div className="preview-controls" hidden={!ready}>
-          {ready && <>
-            <GlassTabs options={copy.states.map(({ value, label }) => ({ value, label }))}
-              value={frame} onValueChange={select} aria-label={copy.preview} size="lg" />
-            <GlassButton className="play-button" size="lg" aria-label={label} disabled={playback === 'loading'} onClick={togglePlayback}>
-              <span aria-hidden="true" className={playback === 'playing' ? 'pause-mark' : 'play-mark'} />
-              {label}
-            </GlassButton>
-          </>}
-        </div>
       </figure>
+      <div className="preview-controls" hidden={!ready}>
+        {ready && <>
+          <GlassTabs options={copy.states.map(({ value, label }) => ({ value, label }))}
+            value={frame} onValueChange={select} aria-label={copy.preview} size="lg" />
+          <GlassButton className="play-button" size="lg" aria-label={label} disabled={playback === 'loading'} onClick={togglePlayback}>
+            <span aria-hidden="true" className={playback === 'playing' ? 'pause-mark' : 'play-mark'} />
+            {label}
+          </GlassButton>
+        </>}
+      </div>
     </div>
   );
 }

@@ -49,6 +49,20 @@ test('canonical, social and alternate URLs agree in both directions', () => {
   assert.equal(descriptions.size, html.size);
 });
 
+test('rendered resources belong in the head, and headings and captions label their content', () => {
+  for (const [path, doc] of html) {
+    const [head, body] = doc.split('</head>');
+    assert.equal((head.match(/data-href="liquid-glass"/g) ?? []).length, 1, path);
+    assert.doesNotMatch(body, /<style\b/, path);
+    if (path.includes('/guides/')) {
+      assert.match(body, /<article\b[^>]*>[\s\S]*?<h1>[\s\S]*?<\/h1>[\s\S]*?<\/article>/, path);
+    }
+    for (const [, figure] of body.matchAll(/<figure\b[^>]*>([\s\S]*?)<\/figure>/g)) {
+      if (figure.includes('<figcaption')) assert.match(figure, /<\/figcaption>\s*$/, path);
+    }
+  }
+});
+
 test('every guide has localized content links and anchors point to real sections', () => {
   for (const [path, doc] of html) {
     const ids = [...doc.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
