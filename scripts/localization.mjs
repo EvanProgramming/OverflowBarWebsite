@@ -1,6 +1,6 @@
 export const metadata = {
   home: ['OverflowBar — 为 Mac 菜单栏增加第二排', '免费的开源 Mac 菜单栏管理工具。选择要收起的图标，在第二排中访问它们，并打开应用原本的菜单和控件。', '首页'],
-  install: ['安装 OverflowBar — Mac 下载、权限与兼容性', '从 GitHub 或 Homebrew 安装 OverflowBar，了解 macOS 兼容性、辅助功能权限、可选屏幕录制权限与首次启动步骤。', '安装'],
+  install: ['安装 OverflowBar — Mac 下载、权限与兼容性', '下载适用于 macOS 15、26 和 27 的 OverflowBar。查看 macOS 27 实机验证情况、辅助功能权限要求和安装步骤。', '安装'],
   help: ['OverflowBar 帮助 — 菜单栏图标、权限与故障排查', '解决 OverflowBar 箭头或图标不显示、预览缺失、权限失效等问题，了解如何恢复图标以及 macOS 兼容性限制。', '帮助'],
   guide: ['Mac 菜单栏图标被刘海遮挡？— OverflowBar 使用指南', '了解 Mac 菜单栏拥挤与图标隐藏的原因、系统设置能做什么，以及如何通过第二排访问受支持的菜单栏图标。', '菜单栏指南'],
   comparison: ['Mac 菜单栏管理工具对比：如何选择合适方案', '对比 Mac 菜单栏管理工具的第二排、隐藏与显示、搜索、配置方案、自动化、权限和 macOS 兼容性。', '管理工具对比'],

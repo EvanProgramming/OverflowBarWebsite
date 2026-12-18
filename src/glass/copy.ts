@@ -45,7 +45,7 @@ export const messages = {
       }
     ],
     faq: [
-      { key: 'permissions', question: 'Which permissions does it need?', answer: 'Accessibility lets OverflowBar arrange icons and open their controls. Screen Recording is optional and adds live icon previews.' },
+      { key: 'permissions', question: 'Which permissions does it need?', answer: 'Accessibility lets OverflowBar arrange icons and open their controls. On macOS 15 and 26, optional Screen Recording adds live icon previews. On macOS 27, the second row uses app icons.' },
       { key: 'restore', question: 'How do I get my icons back?', answer: 'In Menu Bar Layout, move icons back to Menu Bar and click Apply. Reset Icon Selection clears your choices. Quitting restores managed icons and keeps your choices.' },
       { key: 'privacy', question: 'Where do the icon previews go?', answer: 'Preview captures stay in memory on your Mac. OverflowBar’s updater contacts GitHub to check for updates.' }
     ]
@@ -96,7 +96,7 @@ export const messages = {
       }
     ],
     faq: [
-      { key: 'permissions', question: '需要哪些权限？', answer: '辅助功能权限用于整理图标和打开对应控件。屏幕录制权限可选，用于生成实时图标预览。' },
+      { key: 'permissions', question: '需要哪些权限？', answer: '辅助功能权限用于整理图标和打开对应控件。在 macOS 15 和 26 上，可授予屏幕录制权限以显示实时预览。macOS 27 的第二排使用应用图标。' },
       { key: 'restore', question: '怎样恢复图标？', answer: '在菜单栏布局中将图标移回 Menu Bar（菜单栏），再点击 Apply（应用）。Reset Icon Selection 会清除选择。退出应用也会恢复图标，并保留选择。' },
       { key: 'privacy', question: '图标预览存在哪里？', answer: '预览只保留在 Mac 的内存中。OverflowBar 的更新程序会连接 GitHub 检查更新。' }
     ]
