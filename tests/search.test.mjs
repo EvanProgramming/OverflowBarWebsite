@@ -42,6 +42,16 @@ test('the sitemap lists all canonical pages with stable editorial dates', () => 
   }
 });
 
+test('both homepages describe the two-row illustration and identify the download icon', () => {
+  for (const path of ['/', '/zh/']) {
+    const doc = html.get(path);
+    const picture = doc.match(/<img src="\/assets\/film\/cover\.webp"[^>]* alt="([^"]+)"/)?.[1];
+    const icon = doc.match(/<img src="\/assets\/app-icon\.png[^"]*" width="72"[^>]* alt="([^"]+)"/)?.[1];
+    assert.match(picture ?? '', path === '/' ? /second row/i : /第二排/);
+    assert.match(icon ?? '', path === '/' ? /OverflowBar app icon/ : /OverflowBar.*图标/);
+  }
+});
+
 test('canonical, social and alternate URLs agree in both directions', () => {
   const titles = new Set();
   const descriptions = new Set();
