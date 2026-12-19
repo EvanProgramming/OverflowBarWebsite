@@ -78,8 +78,7 @@ for (const page of localizedPages) {
   const values = {
     CONTENT: readFileSync(join(root, 'src', chinese ? 'zh' : '', page.source + '.html'), 'utf8'),
     TITLE: page.title.replaceAll('&', '&amp;'), DESCRIPTION: page.description.replaceAll('&', '&amp;'),
-    CANONICAL: url, ORIGIN: config.origin, HTTP_ORIGIN: config.origin.replace(/^https:/, 'http:'),
-    DOWNLOAD: config.download, REPOSITORY: config.repository,
+    CANONICAL: url, ORIGIN: config.origin, DOWNLOAD: config.download, REPOSITORY: config.repository,
     ROBOTS: page.notFound ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     BODY_CLASS: page.source === 'home' ? 'home-page' : 'document-page',
     PRELOAD: page.source === 'home' ? filmPreload : '', SCHEMA: structuredData(page, config),
