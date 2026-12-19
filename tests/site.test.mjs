@@ -203,6 +203,17 @@ test('film covers fit the initial load and both cuts can start progressively', (
   }
 });
 
+test('the root favicon contains the same 64px brand icon as the page links', () => {
+  const png = readFileSync(join(dist, 'assets/favicon.png'));
+  const ico = readFileSync(join(dist, 'favicon.ico'));
+  assert.equal(ico.readUInt16LE(2), 1); // Icon
+  assert.equal(ico.readUInt16LE(4), 1); // One image
+  assert.deepEqual([ico[6], ico[7]], [64, 64]);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [64, 64]);
+  assert.equal(ico.readUInt32LE(14), png.length);
+  assert.deepEqual(ico.subarray(ico.readUInt32LE(18)), png);
+});
+
 test('both languages reference the current brand exports on every page', () => {
   for (const lang of ['', 'zh/']) {
     for (const route of [...routes, '404.html']) {

@@ -19,6 +19,19 @@ const output = join(root, 'dist');
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
 cpSync(join(root, 'assets'), join(output, 'assets'), { recursive: true });
+// Some crawlers request /favicon.ico even with a PNG declared in the page.
+// An ICO can store the existing PNG intact after its header and directory entry.
+const favicon = readFileSync(join(output, 'assets/favicon.png'));
+const iconHeader = Buffer.alloc(22);
+iconHeader.writeUInt16LE(1, 2); // Icon
+iconHeader.writeUInt16LE(1, 4); // One image
+iconHeader[6] = iconHeader[7] = 64;
+iconHeader.writeUInt16LE(1, 10); // Color planes
+iconHeader.writeUInt16LE(32, 12); // RGBA
+iconHeader.writeUInt32LE(favicon.length, 14);
+iconHeader.writeUInt32LE(iconHeader.length, 18);
+writeFileSync(join(output, 'favicon.ico'), Buffer.concat([iconHeader, favicon]));
+
 if (config.googleVerificationFile) copyFileSync(join(root, config.googleVerificationFile), join(output, config.googleVerificationFile));
 const filmPreload = [
   '<link rel="preload" href="/assets/film/cover-small.webp" as="image" media="(max-width: 43rem)" fetchpriority="high">',

@@ -60,4 +60,4 @@ The homepages use two custom WebP stills from the launch film's 3D scene. Keep t
 
 The 24-second web editions in `assets/film/` use H.264 at 60 fps, 1280 × 720 and 720 × 1280, with stereo AAC. They were encoded from the 4K and portrait masters using Lanczos scaling, two-pass x264 at 540 kbps, 128 kbps AAC and MP4 fast start. Each stays under the site's 2 MiB video budget. Keep the masters outside the deployment.
 
-To refresh the site icon, favicon and social preview together, install Playwright Chromium and run `node scripts/prepare-brand.mjs /path/to/OverflowBar/assets/overflowbar-icon.png`. Commit the three exported PNGs. The build versions their URLs by content hash.
+To refresh the site icon, favicon and social preview together, install Playwright Chromium and run `node scripts/prepare-brand.mjs /path/to/OverflowBar/assets/overflowbar-icon.png`. Commit the three exported PNGs. The build versions their URLs by content hash and packages the same 64×64 favicon in `/favicon.ico` for clients that request the default path.

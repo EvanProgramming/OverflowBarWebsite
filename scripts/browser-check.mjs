@@ -52,6 +52,12 @@ async function verify(browser, name, origin) {
   }),
     'First paint uses only same-origin assets and loads no video');
   page.off('request', record);
+  assert.deepEqual(await page.evaluate(async () => {
+    const icon = new Image();
+    icon.src = '/favicon.ico';
+    await icon.decode();
+    return [icon.naturalWidth, icon.naturalHeight];
+  }), [64, 64], 'Browsers can decode the default favicon URL');
   const groups = page.getByRole('radiogroup');
   await page.locator('#how-it-works').scrollIntoViewIfNeeded();
   await groups.nth(1).waitFor();
