@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const origin = JSON.parse(readFileSync(join(root, 'site.config.json'))).origin;
 const directDownload = /^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v([\d.]+)\/OverflowBar-\1\.dmg$/;
-import { routes, publicPages, indexNowPayload } from '../scripts/pages.mjs';
+import { routes } from '../scripts/pages.mjs';
 const read = path => existsSync(path) ? readFileSync(path, 'utf8') : '';
 
 test('each public route has complete, uniquely described HTML without JavaScript', () => {
@@ -175,21 +175,6 @@ test('the manager comparison is sourced, transparent, and accurate for OverflowB
   for (const link of ['https://www.macbartender.com/', 'https://icemenubar.app/', 'https://github.com/thaw-app/Thaw', 'https://github.com/consolelabs/hidden']) assert.ok(html.includes(link), 'Missing primary product source: ' + link);
   assert.match(html, /rel="canonical" href="https:\/\/overflowbar\.top\/guides\/mac-menu-bar-managers\/"/);
   assert.ok(read(join(dist, 'sitemap.xml')).includes('https://overflowbar.top/guides/mac-menu-bar-managers/'));
-});
-
-test('Pages notifies IndexNow after deployment and reports receipt without claiming indexing', () => {
-  const workflow = read(join(root, '.github/workflows/pages.yml'));
-  assert.match(workflow, /api\.indexnow\.org\/indexnow/);
-  assert.match(workflow, /200\|202/);
-  assert.match(workflow, /accepted notification/);
-  assert.match(workflow, /JSON.stringify\(indexNowPayload\(config\)\)/);
-  const payload = indexNowPayload(JSON.parse(read(join(root, 'site.config.json'))));
-  assert.equal(payload.host, new URL(origin).hostname);
-  assert.equal(payload.keyLocation, origin + '/' + payload.key + '.txt');
-  const urls = [...read(join(dist, 'sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  assert.deepEqual(payload.urlList, urls);
-  assert.equal(new Set(urls).size, publicPages.length);
-  assert.ok(!urls.some(url => /404|[?#]/.test(url)));
 });
 
 test('both homepages prerender the product preview, download and FAQ', () => {

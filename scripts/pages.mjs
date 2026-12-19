@@ -68,10 +68,3 @@ export const localizedPages = ['en', 'zh'].flatMap(locale => pages.map(page => {
 }));
 export const publicPages = localizedPages.filter(page => !page.notFound);
 export const routes = publicPages.filter(page => page.language === 'en').map(page => page.path);
-
-export function indexNowPayload({ origin, indexNowKey }) {
-  return {
-    host: new URL(origin).hostname, key: indexNowKey, keyLocation: origin + '/' + indexNowKey + '.txt',
-    urlList: publicPages.map(page => origin + '/' + page.path)
-  };
-}

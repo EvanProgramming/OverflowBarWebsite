@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       publish: ${{ steps.release.outputs.publish }}
+      changed_urls: ${{ steps.indexnow.outputs.urls }}
     steps:
       - uses: actions/checkout@v4
       - name: Resolve the latest stable disk image
@@ -51,6 +52,14 @@ jobs:
       - name: Check site and domain
         if: steps.release.outputs.publish == 'true'
         run: npm test
+      - name: Compare search content with the current deployment
+        id: indexnow
+        if: steps.release.outputs.publish == 'true'
+        run: |
+          node --input-type=module -e '
+            import { changedUrls } from "./scripts/indexnow.mjs";
+            console.log("urls=" + JSON.stringify(await changedUrls()));
+          ' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         if: steps.release.outputs.publish == 'true'
         with:
@@ -70,19 +79,10 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
       - name: Notify IndexNow after Pages deploy
-        shell: bash
+        env:
+          CHANGED_URLS: ${{ needs.build.outputs.changed_urls }}
         run: |
-          payload="$(node --input-type=module -e '
-            import { indexNowPayload } from "./scripts/pages.mjs";
-            import { readFileSync } from "node:fs";
-            const config = JSON.parse(readFileSync("site.config.json", "utf8"));
-            process.stdout.write(JSON.stringify(indexNowPayload(config)));
-          ')"
-          count="$(node --input-type=module -e 'import { publicPages } from "./scripts/pages.mjs"; console.log(publicPages.length)')"
-          status="$(curl --silent --show-error --output /tmp/indexnow-response.txt --write-out '%{http_code}' --request POST https://api.indexnow.org/indexnow --header 'Content-Type: application/json; charset=utf-8' --data "$payload")"
-          if [[ ! "$status" =~ ^(200|202)$ ]]; then
-            cat /tmp/indexnow-response.txt
-            echo "IndexNow submission failed with HTTP $status" >&2
-            exit 1
-          fi
-          echo "IndexNow accepted notification for $count URLs (HTTP $status); this does not confirm indexing."
+          node --input-type=module -e '
+            import { notifyIndexNow } from "./scripts/indexnow.mjs";
+            await notifyIndexNow(JSON.parse(process.env.CHANGED_URLS));
+          '

@@ -37,7 +37,7 @@ Application licensing and upstream notices are linked from every page. Product s
 
 ## Deployment
 
-GitHub Actions builds and tests the site, then deploys `dist/` to GitHub Pages when changes reach `main`. After deployment, the workflow sends IndexNow the same public URLs used to build the sitemap. Acceptance confirms delivery only. Check indexing separately in Google Search Console and Bing Webmaster Tools.
+GitHub Actions builds and tests the site, then deploys `dist/` to GitHub Pages when changes reach `main`. Before publishing, the workflow compares the new main content and metadata with the live pages and checks the previous sitemap for removed URLs. After a successful deployment, it sends IndexNow only new, changed or removed pages. If a live comparison fails, the affected page stays eligible. Unchanged builds skip the notification. Acceptance confirms delivery only. Check indexing separately in Google Search Console and Bing Webmaster Tools.
 
 ## Search and publishing
 
