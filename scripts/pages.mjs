@@ -16,7 +16,7 @@ const pages = [
       '下载适用于 Apple 芯片和 Intel Mac 的 OverflowBar 安装包，或复制 Homebrew 安装命令。查看系统兼容性、首次打开提示、辅助功能授权和第二排设置步骤。', '安装']
   },
   {
-    path: 'help/', source: 'help', updated: '2026-12-19',
+    path: 'help/', source: 'help', updated: '2026-12-25',
     en: ['OverflowBar Help – Restore Missing Menu Bar Icons on Mac',
       'Bring back hidden icons without losing your layout. Fix a missing OverflowBar symbol, a second row that won’t open, missing previews or permissions after an update.', 'Help'],
     zh: ['OverflowBar 帮助 – 找回消失的 Mac 菜单栏图标',

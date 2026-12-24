@@ -52,7 +52,9 @@ The layout, setup and second-row illustrations are WebP exports of the sample sc
 
 English URLs are retained; Chinese equivalents live under /zh/. Both are fully rendered at build time with self-canonical URLs, reciprocal hreflang links, localized metadata and internal navigation. Screenshots remain authentic, and English app control names in Chinese setup instructions refer to the actual application UI.
 
-The language switcher uses ordinary links between canonical pages. A deferred script preserves query parameters and section links, accepts legacy `?lang=en` and `?lang=zh` links, and remembers a manual choice for return visits to the root. Deep links open in the language indicated by the URL. Storage is optional. Browser language and time zone no longer trigger redirects.
+The language switcher preserves query parameters and fragments and accepts legacy `?lang=en` and `?lang=zh` links. Manual choices take priority over IP detection, are remembered on the homepage and leave direct links in their requested language. Explicit `/zh/` pages, 404s, local previews and internal navigation do not trigger country lookups.
+
+On entry to a published, unprefixed page with no preference, the browser asks [Country.is](https://country.is/) for the country of its public IP. Only `CN` redirects to the corresponding Simplified Chinese page. English stays available throughout and remains the default on errors, after 2.5 seconds, or if the visitor starts interacting. The request omits credentials and referrer. The script stores neither the IP nor the result. Browser language and time zone play no role.
 
 ## One More Row
 
