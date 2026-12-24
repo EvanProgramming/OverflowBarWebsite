@@ -61,3 +61,9 @@ The homepages use two custom WebP stills from the launch film's 3D scene. Keep t
 The 24-second web editions in `assets/film/` use H.264 at 60 fps, 1280 × 720 and 720 × 1280, with stereo AAC. They were encoded from the 4K and portrait masters using Lanczos scaling, two-pass x264 at 540 kbps, 128 kbps AAC and MP4 fast start. Each stays under the site's 2 MiB video budget. Keep the masters outside the deployment.
 
 To refresh the site icon, favicon and social preview together, install Playwright Chromium and run `node scripts/prepare-brand.mjs /path/to/OverflowBar/assets/overflowbar-icon.png`. Commit the three exported PNGs. The build versions their URLs by content hash and packages the same 64×64 favicon in `/favicon.ico` for clients that request the default path.
+
+## Christmas week 2026
+
+The English and Chinese pages use the visitor’s local clock from December 25, 2026 through December 31, 2026. The one-time window in `src/christmas/calendar.js` runs before paint and resets open tabs at midnight on January 1, 2027. No scheduled deployment or manual rollback is needed. Without JavaScript the normal site remains available.
+
+The village, present and aurora wallpapers were created for OverflowBar with ImageGen. Only opening the gift requests the postcard preview. The full-size JPEGs download on request. Run `npm run test:browser` to exercise both date boundaries, the dialog and downloads with a simulated clock.

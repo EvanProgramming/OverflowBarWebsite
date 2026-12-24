@@ -1,5 +1,7 @@
 <section class="hero section-shell" aria-labelledby="hero-title">
   <div class="hero-copy">
+    <div class="christmas-sky" aria-hidden="true"></div>
+    <p class="christmas-greeting">圣诞快乐</p>
     <h1 id="hero-title"><span>给 Mac 菜单栏</span> <span>加上第二排。</span></h1>
     <p class="hero-description">OverflowBar 是一款免费开源的 Mac 菜单栏管理工具。把不常用的图标收进第二排，点两下就能打开原来的菜单。</p>
     <div class="hero-actions">
@@ -7,6 +9,23 @@
       <a class="hero-link" href="/#how-it-works">使用方式 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
     </div>
     <div class="hero-compatibility"><span>macOS 15、26 和 27 · Apple 芯片与 Intel</span><a href="/install/#compatibility">查看兼容性</a></div>
+    <button type="button" class="christmas-present" aria-label="拆开看看，送你的圣诞礼物" aria-haspopup="dialog" hidden>
+      <span>拆开看看<svg width="54" height="26" viewBox="0 0 54 26" fill="none" aria-hidden="true">
+        <path d="M52 2C42 18 19 24 3 13m1-1 10-2M3 13l6 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg></span>
+    </button>
+    <dialog class="christmas-card" aria-labelledby="card-title" aria-describedby="card-message">
+      <div class="postcard">
+        <form method="dialog"><button aria-label="关闭圣诞卡" autofocus>×</button></form>
+        <div class="postcard-photo" aria-hidden="true"></div>
+        <h2 id="card-title">圣诞快乐！</h2>
+        <p id="card-message">谢谢你在菜单栏里给 OverflowBar 留了个位置。小镇里亮着灯的那间屋子，是为你留的。</p>
+        <div class="postcard-downloads">
+          <a href="/assets/christmas/aurora-mac.jpg" download="OverflowBar-Christmas-Mac.jpg">Mac 壁纸 <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+          <a href="/assets/christmas/aurora-phone.jpg" download="OverflowBar-Christmas-Phone.jpg">手机壁纸 <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+        </div>
+      </div>
+    </dialog>
   </div>
   <div class="film-cover">
     <picture>

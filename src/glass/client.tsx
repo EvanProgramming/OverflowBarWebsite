@@ -1,10 +1,13 @@
 import { hydrateRoot } from 'react-dom/client';
 import { enhanceFilm } from './film';
+import { prepareCard } from '../christmas/card';
 import { island } from './islands';
 import '../site.css';
 
 const player = document.querySelector<HTMLDialogElement>('.film-player');
 if (player) enhanceFilm(player);
+const card = document.querySelector<HTMLDialogElement>('.christmas-card');
+if (card) prepareCard(card);
 
 const language = document.documentElement.lang === 'zh-CN' ? 'zh-CN' : 'en';
 function enhance(node: HTMLElement) {

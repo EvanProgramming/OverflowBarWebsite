@@ -1,5 +1,7 @@
 <section class="hero section-shell" aria-labelledby="hero-title">
   <div class="hero-copy">
+    <div class="christmas-sky" aria-hidden="true"></div>
+    <p class="christmas-greeting">Merry Christmas</p>
     <h1 id="hero-title"><span>Give your menu bar</span> <span>a second row.</span></h1>
     <p class="hero-description">OverflowBar is a free Mac menu bar manager. Hide icons you rarely use and open their original menus in two clicks.</p>
     <div class="hero-actions">
@@ -7,6 +9,23 @@
       <a class="hero-link" href="/#how-it-works">How it works <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
     </div>
     <div class="hero-compatibility"><span>macOS 15, 26 &amp; 27 · Apple silicon &amp; Intel</span><a href="/install/#compatibility">Check compatibility</a></div>
+    <button type="button" class="christmas-present" aria-label="Open me! A Christmas present" aria-haspopup="dialog" hidden>
+      <span>Open me!<svg width="54" height="26" viewBox="0 0 54 26" fill="none" aria-hidden="true">
+        <path d="M52 2C42 18 19 24 3 13m1-1 10-2M3 13l6 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg></span>
+    </button>
+    <dialog class="christmas-card" aria-labelledby="card-title" aria-describedby="card-message">
+      <div class="postcard">
+        <form method="dialog"><button aria-label="Close Christmas card" autofocus>×</button></form>
+        <div class="postcard-photo" aria-hidden="true"></div>
+        <h2 id="card-title">Merry Christmas!</h2>
+        <p id="card-message">You made room for OverflowBar in your menu bar. We saved you a spot in the village.</p>
+        <div class="postcard-downloads">
+          <a href="/assets/christmas/aurora-mac.jpg" download="OverflowBar-Christmas-Mac.jpg">Mac wallpaper <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+          <a href="/assets/christmas/aurora-phone.jpg" download="OverflowBar-Christmas-Phone.jpg">Phone wallpaper <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+        </div>
+      </div>
+    </dialog>
   </div>
   <div class="film-cover">
     <picture>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium, webkit } from 'playwright';
 import { routes, publicPages } from './pages.mjs';
@@ -23,6 +23,7 @@ try {
       ? { channel: process.env.CHROMIUM_CHANNEL } : {};
     const browser = await engine[name].launch(launchOptions);
     try {
+      await verifyChristmas(browser, name, origin);
       await verifyFilm(browser, name, origin);
       await verify(browser, name, origin);
     } finally {
@@ -266,6 +267,7 @@ async function verify(browser, name, origin) {
     };
   });
   await fallback.goto(origin);
+  await fallback.locator('.hero-preview').scrollIntoViewIfNeeded();
   await fallback.getByRole('radio', { name: 'Closed' }).click();
   await fallback.getByAltText('The Mac menu bar with the OverflowBar second row closed.').waitFor();
   await fallback.locator('#how-it-works').scrollIntoViewIfNeeded();
@@ -363,4 +365,60 @@ async function verifyFilm(browser, name, origin) {
     await dialog.getByRole('button').click();
     await page.close();
   }
+}
+
+// Keep both sides of the local-midnight change testable all year.
+async function verifyChristmas(browser, name, origin) {
+  for (const mobile of [false, true]) {
+    const viewport = mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+    const context = await browser.newContext({
+      viewport, isMobile: mobile, hasTouch: mobile, timezoneId: 'Asia/Tokyo',
+      reducedMotion: mobile ? 'reduce' : 'no-preference'
+    });
+    const page = await context.newPage();
+    const requests = [];
+    page.on('request', request => requests.push(request.url()));
+    await page.clock.install({ time: new Date('2026-12-24T23:55:00+09:00') });
+    await page.goto(origin + (mobile ? '/zh/' : '/'));
+    const present = page.locator('.christmas-present');
+    const card = page.locator('.christmas-card');
+    assert.equal(await present.isVisible(), false);
+    assert.ok(!requests.some(url => /\/(village|present|postcard)-/.test(url)));
+
+    await page.clock.fastForward(5 * 60 * 1000);
+    await present.waitFor();
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#020634');
+    assert.ok(!requests.some(url => /\/(aurora|postcard)-/.test(url)));
+    if (mobile) await present.tap();
+    else await present.press('Enter');
+    await card.waitFor();
+    assert.equal(await card.locator('h2').innerText(), mobile ? '圣诞快乐！' : 'Merry Christmas!');
+    if (mobile) assert.equal(await card.evaluate(el => getComputedStyle(el).animationName), 'none');
+    const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    assert.deepEqual(audit.violations.map(v => v.id), []);
+    const device = mobile ? 'phone' : 'mac';
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      card.locator('a[href$="-' + device + '.jpg"]').click()
+    ]);
+    assert.deepEqual(await readFile(await download.path()), await readFile('assets/christmas/aurora-' + device + '.jpg'));
+    if (mobile) await card.getByRole('button').tap();
+    else await page.keyboard.press('Escape');
+    await card.waitFor({ state: 'hidden' });
+    if (!mobile) assert.ok(await present.evaluate(el => el === document.activeElement));
+
+    await page.clock.fastForward(7 * 86400000 - 5 * 60000);
+    await present.press('Enter');
+    await card.waitFor();
+    await page.clock.fastForward(5 * 60000);
+    assert.equal(await card.isVisible(), false);
+    assert.equal(await present.isVisible(), false);
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#ffffff');
+    assert.equal(await page.locator('html').evaluate(el => el.classList.contains('christmas')), false);
+    await page.clock.setFixedTime(new Date('2027-12-25T12:00:00+09:00'));
+    await page.reload();
+    assert.equal(await present.isVisible(), false);
+    await context.close();
+  }
+  console.log(name + ': Christmas dates, accessible card, both wallpaper downloads and open-tab expiry passed.');
 }

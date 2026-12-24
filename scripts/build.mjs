@@ -37,7 +37,8 @@ const filmPreload = [
   '<link rel="preload" href="/assets/film/cover-small.webp" as="image" media="(max-width: 43rem)" fetchpriority="high">',
   '<link rel="preload" href="/assets/film/cover.webp" as="image" media="(width > 43rem)" fetchpriority="high">'
 ].join('\n  ');
-const template = readFileSync(join(root, 'src/layout.html'), 'utf8');
+const template = readFileSync(join(root, 'src/layout.html'), 'utf8')
+  .replace('{{CHRISTMAS_CALENDAR}}', readFileSync(join(root, 'src/christmas/calendar.js'), 'utf8'));
 // The HTML generator owns routing and metadata. Vite compiles shared glass assets.
 const viteOptions = { root, configFile: false, resolve: { alias: { '@': join(root, 'src') } } };
 const clientEntry = 'src/glass/client.tsx';

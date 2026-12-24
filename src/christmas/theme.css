@@ -1,0 +1,288 @@
+/* The static pages stay usable with JavaScript disabled or outside Christmas week. */
+html:not(.christmas) :is(.christmas-sky, .christmas-greeting, .christmas-present) { display: none; }
+
+html.christmas {
+  --ink: #101e46;
+  --mist: #f0f5ff;
+  --gold: #ffe09e;
+}
+
+.christmas .site-header {
+  --line: #e3eeff24;
+  background: #020634f7;
+  color: #fff;
+}
+
+.christmas .site-header :is(.brand, .main-navigation a, .language-switch a) { color: white; }
+.christmas .site-header .language-switch { color: #a0afd6; }
+.christmas .site-header .language-switch a[aria-current] { color: var(--gold); }
+.christmas .site-header .brand { position: relative; }
+.christmas .site-header .brand::before {
+  content: "";
+  position: absolute;
+  width: 1.8rem;
+  height: 1.35rem;
+  left: -.68rem;
+  top: -.36rem;
+  background: url("./hat.svg") no-repeat center / contain;
+  transform: rotate(-22deg);
+}
+.christmas :is(.site-header, .hero-copy) :focus-visible { outline-color: var(--gold); }
+
+/* Keep the product tour on its normal grid beneath the full-width scene. */
+.christmas .hero { width: 100%; padding-top: 0; }
+.christmas .hero > :is(.film-cover, .hero-preview) {
+  width: min(55rem, 100% - 2 * var(--gutter));
+}
+.christmas .film-cover { padding-inline: min(6%, 4.5rem); }
+
+.christmas .hero-copy {
+  --village-height: clamp(65%, 54vw, 100%);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: clamp(42rem, 88svh, 53rem);
+  padding: clamp(3.25rem, 8.5svh, 5.5rem) var(--gutter) 13rem;
+  background: #020634;
+}
+.christmas .hero-copy::before,
+.christmas .hero-copy::after,
+.christmas-sky {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.christmas .hero-copy::before {
+  top: auto;
+  height: var(--village-height);
+  background: url("./village.webp") center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 12%);
+}
+.christmas .hero-copy::after {
+  background: linear-gradient(transparent 93%, white);
+}
+.christmas-sky {
+  overflow: hidden;
+  background: url("./stars.svg") center / max(100%, 78rem) 100% no-repeat;
+}
+.christmas-sky::before, .christmas-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0 -2rem -9rem;
+  background-image: url("./snow.svg");
+  opacity: .68;
+  mask-image: linear-gradient(90deg, black 20%, #0004 40% 60%, black 80%);
+}
+.christmas-sky::after {
+  background-size: 344px auto;
+  background-position: 20% 40%;
+  opacity: .52;
+}
+.christmas-greeting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  margin-bottom: 1.45rem;
+  color: var(--gold);
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .21em;
+  text-transform: uppercase;
+}
+.christmas-greeting::before, .christmas-greeting::after {
+  content: "✦";
+  font-size: 1rem;
+  line-height: 1;
+  text-shadow: 0 0 12px #ffbf56a6;
+}
+.christmas .hero-copy h1 { color: #fff; font-size: clamp(2.75rem, 5.6vw, 5rem); }
+.christmas .hero-copy h1 span:last-child { color: var(--gold); }
+.christmas:lang(en) .hero-copy h1 span:last-child {
+  font: italic 1.22em/1.04 "New York", Georgia, serif;
+  letter-spacing: -.06em;
+}
+.christmas .hero-description { color: #edf2ff; }
+.christmas .hero-compatibility { color: #e1eaff; }
+.christmas :is(.hero-link, .hero-compatibility a) { color: white; }
+.christmas :is(.hero-actions, .download-finale) .download-button { --download-fill: var(--gold); color: #09163b; }
+
+.christmas-present {
+  position: absolute;
+  bottom: calc(var(--village-height) * .07);
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(6.75rem, 10vw, 8.5rem);
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  color: #14275c;
+  cursor: pointer;
+}
+.christmas-present::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./present.webp") center / contain no-repeat;
+  filter: drop-shadow(0 .35rem .28rem #06134550);
+  transform-origin: 50% 95%;
+}
+.christmas-present::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 87% -19% -6%;
+  background: radial-gradient(ellipse, #0b1f6491, transparent 69%);
+}
+.christmas-present span {
+  position: absolute;
+  bottom: -.5rem;
+  left: 102%;
+  width: max-content;
+  padding-left: 1.9rem;
+  font: 600 1.35rem/1.2 "Bradley Hand", "Segoe Print", cursive;
+  transform: rotate(-7deg);
+}
+.christmas-present span svg { margin: -.24rem 0 0 -2.3rem; }
+.christmas .hero-copy .christmas-present:focus-visible { outline-color: #18357a; }
+
+/* Airmail border and a picture of the same village after Santa arrives. */
+html:has(.christmas-card[open]) { overflow: hidden; }
+.christmas-card {
+  margin: auto;
+  width: min(92vw, 34rem);
+  max-height: 92dvh;
+  padding: 0;
+  border: none;
+  border-radius: 1.25rem;
+  background: #fff9eb;
+  color: #132552;
+  box-shadow: 0 1.5rem 5rem #0007;
+}
+.christmas-card::backdrop {
+  background: #010729ad;
+  backdrop-filter: blur(7px);
+}
+.postcard {
+  padding: .8rem .8rem 1.75rem;
+  border: .4rem solid transparent;
+  border-radius: inherit;
+  background: linear-gradient(#fffaf0, #fffaf0) padding-box,
+    repeating-linear-gradient(-45deg, #bb3432 0 1rem, #fffaf0 1rem 2rem, #234b96 2rem 3rem, #fffaf0 3rem 4rem) border-box;
+}
+.postcard button {
+  position: absolute;
+  top: 1.7rem;
+  left: 1.7rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #071638cf;
+  color: white;
+  font: 300 2rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.postcard button:hover { background: #071638; }
+.postcard-photo {
+  aspect-ratio: 1.6;
+  border-radius: .45rem;
+  background: #123175;
+}
+.christmas-card[open] .postcard-photo { background: #123175 url("./postcard.webp") center / cover; }
+.christmas-card h2 {
+  margin-block: 1.2rem .55rem;
+  font: italic clamp(1.85rem, 7.6vw, 2.75rem)/1.1 "New York", Georgia, serif;
+  letter-spacing: -.055em;
+  color: #9e232a;
+}
+html[lang="zh-CN"] .christmas-card h2 { font: 650 2rem/1.3 var(--font-sans); }
+.postcard p {
+  max-width: 26rem;
+  margin-inline: auto;
+  font-size: .98rem;
+  text-wrap: balance;
+}
+.postcard-downloads { display: flex; justify-content: center; gap: .6rem; flex-wrap: wrap; margin-top: 1.15rem; }
+.postcard-downloads a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border-radius: 99px;
+  background: #12285b;
+  color: white;
+  font-size: .9rem;
+  font-weight: 550;
+}
+
+.christmas .download-finale {
+  background: radial-gradient(ellipse 62% 68%, #020634 30%, transparent),
+    url("./stars.svg") center / cover, url("./snow.svg"), linear-gradient(#020634, #10338e);
+}
+.christmas .download-finale :is(h2, p) { color: white; }
+.christmas .download-finale :focus-visible { outline-color: var(--gold); }
+
+@media (min-width: 110rem) {
+  .christmas .hero-copy::before { background-size: cover; }
+}
+@media (max-width: 59rem) {
+  .christmas .site-header .brand::before { top: -.1rem; }
+  .christmas .hero-copy { min-height: clamp(41rem, 86svh, 45rem); padding-bottom: 12rem; }
+}
+@media (min-width: 43.01rem) and (max-width: 75rem) {
+  .christmas-present span { bottom: -1rem; font-size: 1.2rem; }
+}
+@media (max-width: 43rem) {
+  .christmas .hero-copy {
+    padding-top: clamp(2rem, 6svh, 3.25rem);
+    padding-bottom: 14rem;
+    min-height: clamp(39rem, 87svh, 49rem);
+  }
+  .christmas .hero-copy::before {
+    height: 100%;
+    background: url("./village-phone.webp") center bottom / 100% 100% no-repeat;
+  }
+  .christmas .hero-copy h1 { font-size: clamp(2rem, 10vw, 3.35rem); }
+  .christmas-greeting { font-size: .7rem; margin-bottom: 1.3rem; gap: .7rem; }
+  .christmas-sky { background-size: 45rem auto; background-position: center 6%; mask-image: linear-gradient(black 12%, #0006 20% 49%, black 68%); }
+  .christmas .hero-description { max-width: 26rem; }
+  .christmas .hero-compatibility { flex-direction: column; }
+  .christmas-present { width: 5.75rem; bottom: 8%; }
+  .christmas-present span { font-size: 1.1rem; padding-left: .28rem; bottom: -25%; }
+  .christmas-present span svg { width: 37px; margin-left: -.9rem; }
+  .christmas .film-cover { padding-inline: 4%; }
+}
+@media (max-width: 28rem) {
+  .postcard-downloads { flex-direction: column; align-items: stretch; padding-inline: .35rem; }
+  .postcard p { font-size: .9rem; }
+  .postcard { padding: .55rem .55rem 1.1rem; }
+  .postcard button { top: 1.25rem; left: 1.25rem; }
+}
+
+/* The snowfall settles on its own. Opening the gift needs no timed interaction. */
+@media (prefers-reduced-motion: no-preference) {
+  .christmas-sky::before { animation: snowfall 4.8s ease-out; }
+  .christmas-sky::after { animation: snowfall 4.6s ease-out; --drift: -1rem; --fall: -4rem; }
+  .christmas-present::before { animation: rustle .85s 1.35s; transition: transform .28s ease; }
+  .christmas-present:focus-visible::before { transform: translateY(-6px) rotate(5deg); }
+  @media (hover: hover) {
+    .christmas-present:hover::before { transform: translateY(-6px) rotate(5deg); }
+  }
+  .christmas-card[open] { animation: unwrap .56s cubic-bezier(.2,.78,.24,1); }
+  .christmas-card[open]::backdrop { animation: dim-sky .4s ease-out; }
+}
+@keyframes snowfall {
+  from { transform: translate(var(--drift, 1.65rem), var(--fall, -8rem)); }
+}
+@keyframes rustle {
+  20%, 60% { transform: rotate(-5deg); }
+  40%, 80% { transform: rotate(4deg); }
+}
+@keyframes unwrap {
+  from { transform: translateY(34svh) scale(.12) rotate(-10deg); opacity: 0; }
+  68% { transform: translateY(-1svh) scale(1.025) rotate(1.2deg); opacity: 1; }
+}
+@keyframes dim-sky { from { background-color: transparent; backdrop-filter: blur(0); } }

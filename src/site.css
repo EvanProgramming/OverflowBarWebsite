@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource/cal-sans/latin-400.css";
 @import "@fontsource/geist-mono/latin-400.css";
+@import "./christmas/theme.css";
 
 /* Match the glass controls to the site's explicit theme. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -265,7 +266,9 @@ html:has(.film-player[open]) { overflow: hidden; }
 .section-heading { display: grid; justify-items: center; gap: .65rem; margin-bottom: clamp(1.2rem, 3vw, 2.1rem); text-align: center; }
 .section-heading h2, .setup-band h2, .faq-section h2, .download-finale h2 { font-size: clamp(2rem, 1.25rem + 2.55vw, 3.5rem); }
 .section-heading p { color: var(--body); text-wrap: balance; }
+/* Keep the glass canvases inside the tour on narrow touch screens. */
 .feature-stage {
+  overflow: clip;
   padding: clamp(.8rem, 2.5vw, 2rem);
   border-radius: clamp(1.35rem, 3vw, 2rem);
   background: var(--mist);
@@ -278,6 +281,8 @@ html:has(.film-player[open]) { overflow: hidden; }
   flex-direction: column;
   gap: .65rem;
 }
+/* An open panel supplies its own heading in place of the hidden trigger. */
+.feature-accordion [data-glass-accordion-heading][data-open] { visibility: hidden; }
 .feature-accordion [data-glass-accordion-panel] {
   width: calc(100cqw - 4.25rem);
   max-width: 100cqw;
