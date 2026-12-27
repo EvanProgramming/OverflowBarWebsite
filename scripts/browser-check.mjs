@@ -80,7 +80,7 @@ async function verify(browser, name, origin) {
   const selected = page.getByRole('radio', { name: 'Open', exact: true });
   await selected.focus();
   await page.keyboard.press('ArrowRight');
-  await page.getByAltText('The original Ollama menu opened from an icon in OverflowBar.').waitFor();
+  await page.getByAltText('The second row with Edit Layout and Settings on the right.').waitFor();
   await page.getByRole('radio', { name: 'Closed' }).click();
   await page.getByAltText('The Mac menu bar with the OverflowBar second row closed.').waitFor();
 
@@ -109,21 +109,37 @@ async function verify(browser, name, origin) {
   const next = tour.getByRole('button', { name: 'Next feature' });
   const previous = tour.getByRole('button', { name: 'Previous feature' });
   await panel.getByRole('heading', { name: 'Choose what stays visible' }).waitFor();
-  await panel.getByRole('radio', { name: 'Settings' }).press('ArrowRight');
-  const chosenIcons = panel.getByRole('img', { name: 'A close-up of the checked menu bar icons', exact: false });
-  await chosenIcons.waitFor();
-  await verifyFeatureVideo(page, panel, 'selection.mp4');
+  const layoutLink = panel.getByRole('link', { name: 'Menu Bar Layout with Find icons', exact: false });
+  await layoutLink.press('Enter');
+  const viewer = page.getByRole('dialog', { name: 'Screenshot viewer' });
+  await viewer.getByRole('button', { name: 'Full size' }).click();
+  assert.equal(await viewer.locator('img').evaluate(image => image.clientWidth), 1240);
+  await page.keyboard.press('Escape');
+  assert.equal(await layoutLink.evaluate(link => link === document.activeElement), true, 'Escape returns to the same screenshot');
+  await panel.getByRole('radio', { name: 'Layout' }).press('ArrowRight');
+  const setupPreview = panel.getByRole('img', { name: 'OverflowBar Setup with a sample second row', exact: false });
+  await setupPreview.waitFor();
+  const setupLink = panel.getByRole('link', { name: 'OverflowBar Setup with a sample', exact: false });
+  await setupLink.press('Enter');
+  await viewer.getByRole('img', { name: 'OverflowBar Setup with a sample', exact: false }).waitFor();
+  assert.equal(await viewer.locator('img').evaluate(async image => { await image.decode(); return image.naturalWidth; }), 1072);
+  await page.keyboard.press('Escape');
+  assert.equal(await setupLink.evaluate(link => link === document.activeElement), true, 'Focus follows the active gallery tab');
+  await panel.getByRole('radio', { name: 'Access', exact: true }).click();
+  await panel.getByRole('img', { name: 'The permission guide showing', exact: false }).waitFor();
+  await panel.getByRole('radio', { name: 'Setup', exact: true }).click();
+  await verifyFeatureVideo(page, panel, 'permission-guide.mp4', 'Watch permission guide');
   const back = panel.getByRole('button', { name: 'Back to screenshots' });
   await back.press('Enter');
-  await chosenIcons.waitFor();
-  assert.equal(await panel.getByRole('button', { name: 'Play feature video' }).evaluate(node => node === document.activeElement), true,
+  await setupPreview.waitFor();
+  assert.equal(await panel.getByRole('button', { name: 'Watch permission guide' }).evaluate(node => node === document.activeElement), true,
     'Returning to the gallery retains focus on the video button');
   await tour.locator('.feature-stage').screenshot({ path: `${output}/${name}-features-desktop.png`, animations: 'disabled' });
   await next.click();
   await panel.getByRole('heading', { name: 'Reveal icons on demand' }).waitFor();
   await panel.getByRole('radio', { name: 'Closed' }).click();
   await panel.getByRole('img', { name: 'The same menu bar with the second row tucked away.' }).waitFor();
-  await verifyFeatureVideo(page, panel, 'feature-media/reveal-demo.mp4');
+  await verifyFeatureVideo(page, panel, 'reveal.mp4');
   await previous.click();
   await tour.locator('video').waitFor({ state: 'detached' });
   await panel.getByRole('heading', { name: 'Choose what stays visible' }).waitFor();
@@ -135,7 +151,7 @@ async function verify(browser, name, origin) {
   assert.equal(await panel.evaluate(element => element === document.activeElement), true,
     'The open feature card receives keyboard focus');
   await panel.getByRole('radio', { name: 'Ollama' }).click();
-  await panel.getByRole('img', { name: 'Another example of an original app menu', exact: false }).waitFor();
+  await panel.getByRole('img', { name: 'Ollama’s own menu with Open Ollama and Settings.', exact: false }).waitFor();
   await verifyFeatureVideo(page, panel, 'feature-media/original-menu-demo.mp4');
   await page.keyboard.press('Escape');
   await panel.waitFor({ state: 'detached' });
@@ -181,12 +197,18 @@ async function verify(browser, name, origin) {
   await tour.scrollIntoViewIfNeeded();
   const nextChinese = tour.getByRole('button', { name: '下一项功能' });
   await tour.screenshot({ path: `${output}/${name}-features-mobile-zh.png`, animations: 'disabled' });
+  await panel.getByRole('img', { name: '布局编辑器上方', exact: false }).click();
+  const shot = page.getByRole('dialog', { name: '查看截图' });
+  await shot.getByRole('button', { name: '原始大小' }).click();
+  assert.ok(await shot.locator('.shot-viewport').evaluate(view => view.scrollWidth > view.clientWidth));
+  await shot.getByRole('button', { name: '适应窗口' }).click();
+  await shot.getByRole('button', { name: '关闭' }).click();
   await nextChinese.click();
   await panel.getByRole('heading', { name: '需要时展开第二排' }).waitFor();
   await nextChinese.click();
   await panel.getByRole('heading', { name: '照常打开应用菜单' }).waitFor();
-  await panel.getByRole('radio', { name: '图标栏' }).click();
-  await panel.getByRole('img', { name: '展开第二排后，右侧显示 Amphetamine 图标，菜单尚未打开。' }).waitFor();
+  await panel.getByRole('radio', { name: 'Ollama' }).click();
+  await panel.getByRole('img', { name: 'Ollama 原来的菜单，可打开应用或进入设置。' }).waitFor();
   await panel.getByRole('radio', { name: '应用菜单' }).click();
   await panel.screenshot({ path: `${output}/${name}-features-menu-mobile-zh.png`, animations: 'disabled' });
   await page.setViewportSize({ width: 320, height: 940 });
@@ -232,11 +254,12 @@ async function verify(browser, name, origin) {
 
   const plain = await browser.newPage({ javaScriptEnabled: false, locale: 'en-US' });
   await plain.goto(origin);
-  await plain.getByAltText('OverflowBar open beneath', { exact: false }).waitFor();
+  await plain.getByAltText('Five sample icons in a glass row', { exact: false }).waitFor();
   assert.equal(await plain.locator('#how-it-works article').count(), 3,
     'All three feature stories are available without JavaScript');
-  assert.equal(await plain.locator('#how-it-works article img').count(), 7);
-  assert.equal(await plain.getByRole('link', { name: 'Play feature video' }).count(), 3);
+  assert.equal(await plain.locator('#how-it-works article .shot-link img').count(), 7);
+  assert.equal(await plain.getByRole('link', { name: 'Watch permission guide' }).count(), 1);
+  assert.equal(await plain.getByRole('link', { name: 'Play feature video' }).count(), 2);
   const fallbackFilm = plain.locator('.film-link:visible');
   assert.equal(await fallbackFilm.getAttribute('href'), '/assets/film/one-more-row.mp4');
   await plain.setViewportSize({ width: 390, height: 844 });
@@ -309,8 +332,8 @@ async function verify(browser, name, origin) {
   console.log(`${name}: ${publicPages.length} routes at four widths, both 404s, downloads, keyboard, video, feature accordion, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
 }
 
-async function verifyFeatureVideo(page, panel, file) {
-  await panel.getByRole('button', { name: 'Play feature video' }).click();
+async function verifyFeatureVideo(page, panel, file, name = 'Play feature video') {
+  await panel.getByRole('button', { name }).click();
   const path = `/assets/${file}`;
   await page.waitForFunction(src => {
     const video = document.querySelector(`#how-it-works video[src="${src}"]`);

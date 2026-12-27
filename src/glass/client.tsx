@@ -1,9 +1,11 @@
 import { hydrateRoot } from 'react-dom/client';
+import { enhanceScreenshots } from './screenshots';
 import { enhanceFilm } from './film';
 import { prepareCard } from '../christmas/card';
 import { island } from './islands';
 import '../site.css';
 
+enhanceScreenshots();
 const player = document.querySelector<HTMLDialogElement>('.film-player');
 if (player) enhanceFilm(player);
 const card = document.querySelector<HTMLDialogElement>('.christmas-card');

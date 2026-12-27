@@ -12,25 +12,29 @@ export const messages = {
     unavailable: 'The recording could not play. You can still explore the screenshots.',
     states: [
       { value: 'closed', label: 'Closed', image: 'row-closed.webp', alt: 'The Mac menu bar with the OverflowBar second row closed.', caption: 'Selected icons are hidden until you open the second row.' },
-      { value: 'open', label: 'Open', image: 'row-open.webp', alt: 'OverflowBar open beneath the Mac menu bar with four selected icons.', caption: 'Click the OverflowBar symbol to reach your selected icons.' },
-      { value: 'menu', label: 'Original menu', image: 'original-menu.webp', alt: 'The original Ollama menu opened from an icon in OverflowBar.', caption: 'Choose an icon to open its app’s own menu or popover.' }
+      { value: 'open', label: 'Open', image: 'row-open.webp', alt: 'Five sample icons in a glass row beneath the menu bar in OverflowBar Setup.', caption: 'Click the OverflowBar symbol to reach your selected icons.' },
+      { value: 'tools', label: 'With tools', image: 'second-row-redesign.webp', alt: 'The second row with Edit Layout and Settings on the right.', caption: 'To add these two buttons, turn on Show Edit Layout and Settings in Settings → General.' }
     ],
     featureControls: { previous: 'Previous feature', next: 'Next feature', close: 'Close feature' },
-    featureMedia: { screenshots: 'Screenshots', play: 'Play feature video', back: 'Back to screenshots' },
+    featureMedia: {
+      screenshots: 'Screenshots', permissions: 'Watch permission guide', play: 'Play feature video', back: 'Back to screenshots',
+      track: '/assets/permission-guide.en.vtt', language: 'en'
+    },
     features: [
       {
         key: 'choose', title: 'Choose what stays visible',
-        description: 'In Menu Bar Layout, move icons to Second Row and click Apply. Keep everyday controls in the menu bar. The demo shows the earlier settings window.',
+        description: 'Allow Accessibility in setup. In Menu Bar Layout, press ⌘F to find an icon. Drag it into Second Row and click Apply.',
         screenshots: [
-          { label: 'Settings', alt: 'The Menu Bar pane in OverflowBar Settings.' },
-          { label: 'Selected icons', alt: 'A close-up of the checked menu bar icons and the Hide selected icons setting.' }
+          { label: 'Layout', alt: 'Menu Bar Layout with Find icons in the toolbar and Music and Shortcuts in the second row.' },
+          { label: 'Setup', alt: 'OverflowBar Setup with a sample second row and the Allow Accessibility button.' },
+          { label: 'Access', alt: 'The permission guide showing how to drag OverflowBar into the list in System Settings.' }
         ]
       },
       {
         key: 'reveal', title: 'Reveal icons on demand',
         description: 'Click the OverflowBar symbol to show your selected icons in a second row. You can also enable hover reveal in Settings.',
         screenshots: [
-          { label: 'Open', alt: 'Five selected icons in the open second row beneath the Mac menu bar.' },
+          { label: 'Open', alt: 'Five sample icons in the open second row beneath the Mac menu bar.' },
           { label: 'Closed', alt: 'The same menu bar with the second row tucked away.' }
         ]
       },
@@ -39,8 +43,7 @@ export const messages = {
         description: 'Click an icon in the second row to open its original menu or popover, with the same controls you already use.',
         screenshots: [
           { label: 'App menu', alt: 'Amphetamine’s native menu and session controls opened from the second row.' },
-          { label: 'Icon row', alt: 'The Amphetamine icon at the right of the open second row, before its menu opens.' },
-          { label: 'Ollama', alt: 'Another example of an original app menu, opened from the Ollama icon.' }
+          { label: 'Ollama', alt: 'Ollama’s own menu with Open Ollama and Settings.' }
         ]
       }
     ],
@@ -63,25 +66,29 @@ export const messages = {
     unavailable: '录屏暂时无法播放，仍可查看各状态的截图。',
     states: [
       { value: 'closed', label: '收起', image: 'row-closed.webp', alt: 'OverflowBar 第二排收起时的 Mac 菜单栏。', caption: '收起第二排，选中的图标就会隐藏。' },
-      { value: 'open', label: '展开', image: 'row-open.webp', alt: 'OverflowBar 在 Mac 菜单栏下方展开第二排，显示四个已选图标。', caption: '点击 OverflowBar 图标，就能看到第二排。' },
-      { value: 'menu', label: '原有菜单', image: 'original-menu.webp', alt: '从 OverflowBar 第二排的图标打开 Ollama 原有菜单。', caption: '点击图标，打开应用原有的菜单或弹出面板。' }
+      { value: 'open', label: '展开', image: 'row-open.webp', alt: '设置向导的菜单栏下方，玻璃质感的第二排显示五个示例图标。', caption: '点击 OverflowBar 图标，就能看到第二排。' },
+      { value: 'tools', label: '显示工具', image: 'second-row-redesign.webp', alt: '第二排右侧多了编辑布局和设置两个按钮。', caption: '在 Settings → General 中打开 Show Edit Layout and Settings，就能加上右侧的两个按钮。' }
     ],
     featureControls: { previous: '上一项功能', next: '下一项功能', close: '关闭功能介绍' },
-    featureMedia: { screenshots: '截图', play: '播放功能演示', back: '返回截图' },
+    featureMedia: {
+      screenshots: '截图', permissions: '观看授权演示', play: '播放功能演示', back: '返回截图',
+      track: '/assets/permission-guide.zh.vtt', language: 'zh-CN'
+    },
     features: [
       {
         key: 'choose', title: '常用图标留在原位',
-        description: '在 Menu Bar Layout 中把图标移到 Second Row，再点 Apply。常用的图标留在原位。演示里是早期版本的设置窗口。',
+        description: '先在设置向导中允许辅助功能访问。在 Menu Bar Layout 里按 ⌘F 找到图标，拖到 Second Row，再点 Apply。',
         screenshots: [
-          { label: '设置', alt: 'OverflowBar 设置中的菜单栏面板。' },
-          { label: '已选图标', alt: '已勾选的菜单栏图标及隐藏所选图标的设置。' }
+          { label: '布局', alt: '布局编辑器上方有搜索框，“音乐”和“快捷指令”已移到第二排。' },
+          { label: '设置向导', alt: 'OverflowBar 设置向导中的第二排示例和 Allow Accessibility 按钮。' },
+          { label: '授权', alt: '授权向导演示如何把 OverflowBar 拖进系统设置的权限列表。' }
         ]
       },
       {
         key: 'reveal', title: '需要时展开第二排',
         description: '点击 OverflowBar 图标，选中的图标就会出现在第二排。你也可以在设置里开启悬停展开。',
         screenshots: [
-          { label: '展开', alt: 'Mac 菜单栏下方展开的第二排显示五个已选图标。' },
+          { label: '展开', alt: 'Mac 菜单栏下方展开的第二排显示五个示例图标。' },
           { label: '收起', alt: '同一个菜单栏，第二排已收起。' }
         ]
       },
@@ -90,8 +97,7 @@ export const messages = {
         description: '点击第二排的图标，就能打开应用原有的菜单或弹出面板，继续使用熟悉的控件。',
         screenshots: [
           { label: '应用菜单', alt: '从第二排打开的 Amphetamine 原有菜单和会话控件。' },
-          { label: '图标栏', alt: '展开第二排后，右侧显示 Amphetamine 图标，菜单尚未打开。' },
-          { label: 'Ollama', alt: '另一个示例，从第二排的 Ollama 图标打开应用原有菜单。' }
+          { label: 'Ollama', alt: 'Ollama 原来的菜单，可打开应用或进入设置。' }
         ]
       }
     ],

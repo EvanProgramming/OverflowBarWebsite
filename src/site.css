@@ -145,6 +145,7 @@ a.download-button {
   font-size: .875rem;
   color: var(--muted);
 }
+.release-links { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 .9rem; }
 .hero-compatibility a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
 /* A still from the film's key set. The entire print is the play target. */
 .film-cover {
@@ -232,6 +233,38 @@ html:has(.film-player[open]) { overflow: hidden; }
 .film-player p { padding: 1.5rem; text-align: center; }
 .film-player a { color: white; text-decoration: underline; }
 
+.shot-link { display: block; cursor: zoom-in; }
+.shot-link:focus-visible { outline-offset: -3px; outline-color: var(--blue); }
+:is(.preview-media, .feature-image) .shot-link { position: absolute; inset: 0; }
+html:has(.shot-viewer[open]) { overflow: hidden; }
+.shot-viewer {
+  width: fit-content;
+  max-width: 96vw;
+  max-height: 96dvh;
+  margin: auto;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: white;
+}
+.shot-viewer::backdrop { background: rgb(5 8 18 / 91%); backdrop-filter: blur(8px); }
+.shot-viewer > div:first-child { display: flex; justify-content: end; gap: .5rem; padding: .4rem; }
+.shot-viewer button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 99px;
+  background: #ffffff24;
+  font-size: .9rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+.shot-viewer button:hover { background: #ffffff40; }
+.shot-viewer :focus-visible { outline-color: white; outline-offset: -2px; }
+.shot-viewport { max-height: calc(96dvh - 4rem); overflow: auto; overscroll-behavior: contain; }
+.shot-viewport img { width: auto; max-width: 96vw; max-height: inherit; margin: auto; }
+.shot-viewer:has(button:first-child:not([hidden])) img { cursor: zoom-in; }
+.shot-viewer.full-size .shot-viewport img { max-width: none; max-height: none; cursor: zoom-out; }
+
 .hero-preview { width: min(100%, 55rem); }
 .preview-card {
   padding: clamp(.75rem, 2vw, 1.35rem);
@@ -244,15 +277,14 @@ html:has(.film-player[open]) { overflow: hidden; }
 .preview-media {
   display: grid;
   position: relative;
-  aspect-ratio: 3.05;
+  aspect-ratio: 1072 / 356;
   overflow: hidden;
   isolation: isolate;
   border: 1px solid #5891b1;
   border-radius: clamp(.65rem, 1.6vw, 1rem);
   background: #2979a4;
 }
-.preview-media img, .preview-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 85% top; }
-.preview-media-menu img { object-fit: contain; object-position: 50% 0; }
+.preview-media img, .preview-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .preview-caption { min-height: 2.7rem; display: flex; align-items: center; color: var(--muted); font-size: .875rem; padding: .35rem .24rem; line-height: 1.4; }
 .preview-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
 .preview-controls [role="radio"] { padding-inline: clamp(.62rem, 1.28vw, 1rem); }
@@ -305,14 +337,14 @@ html:has(.film-player[open]) { overflow: hidden; }
   display: grid;
   position: relative;
   margin: 0;
-  aspect-ratio: 1.42;
+  aspect-ratio: 1240 / 964;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: clamp(.75rem, 2vw, 1.4rem);
   background: var(--mist);
 }
-.feature-image--reveal { aspect-ratio: 2.7; }
-.feature-image--menus { aspect-ratio: 1.32; }
+.feature-image--reveal { aspect-ratio: 1072 / 356; }
+.feature-image--menus { aspect-ratio: 1.42; }
 .feature-image :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .feature-media-controls {
   display: flex;
@@ -413,6 +445,7 @@ html[lang="zh-CN"] .guide-header h1 { font-size: clamp(1.9rem, 9.4vw, 4.5rem); }
 .document-content ol { list-style: decimal; padding-inline-start: 1.48em; }
 .document-content li + li { margin-top: .42rem; }
 .document-content a:not(.download-button) { text-decoration: underline; }
+.document-content .text-link { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; }
 .direct-answer, .notice, .document-next { background: var(--mist); padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: .8rem; margin-block: .85rem 1.5rem; }
 .document-content :is(.notice h3, .direct-answer, .document-next > p:first-child) { margin-top: 0; }
 .document-next > a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-weight: 600; }
@@ -434,8 +467,9 @@ html[lang="zh-CN"] .guide-header h1 { font-size: clamp(1.9rem, 9.4vw, 4.5rem); }
 .app-shot { max-width: 40rem; padding: .9rem; background: var(--mist); }
 .app-shot img { border-radius: .7rem; box-shadow: 0 3px 12px #0001; }
 .app-shot figcaption { padding: .9rem 0 0; }
-.compact-shot { max-width: 29.5rem; }
 .setup-shot { max-width: 35.5rem; }
+.permission-demo { max-width: 28rem; }
+.permission-demo video { display: block; width: 100%; height: auto; }
 @media (max-width: 32rem) {
   .comparison :is(th, td) { padding: .55rem .38rem; }
   .comparison table { font-size: .84rem; }
@@ -482,13 +516,8 @@ html[lang="zh-CN"] .guide-header h1 { font-size: clamp(1.9rem, 9.4vw, 4.5rem); }
   /* How it works remains in the sticky mobile navigation. */
   .hero-link { display: none; }
   .hero-compatibility { margin-top: .7rem; }
-  .preview-media { aspect-ratio: 2.06; }
-  .preview-media:not(.preview-media-menu) :is(img, video) {
-    left: auto;
-    width: 126%;
-    max-width: none;
-    object-position: right top;
-  }
+  .preview-controls, .feature-media-controls { justify-content: center; }
+  .feature-watch { margin-inline-start: 0; }
   .setup-links { justify-self: start; }
   .document-toc { position: static; }
   .document-toc nav { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0 .7rem; }
@@ -504,6 +533,7 @@ html[lang="zh-CN"] .guide-header h1 { font-size: clamp(1.9rem, 9.4vw, 4.5rem); }
   .feature-media-controls [role="radio"] { padding-inline: .5rem; font-size: .81rem; }
 }
 @media (prefers-reduced-transparency: reduce) {
+  .shot-viewer::backdrop { background: var(--ink); backdrop-filter: none; }
   .site-header { background: var(--paper); backdrop-filter: none; }
   [data-glass-host] > canvas { visibility: hidden; }
   body [data-glass-host]:is(.play-button, .feature-watch, [data-glass-accordion-control], [data-glass-accordion-item]) {

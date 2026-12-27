@@ -1,4 +1,4 @@
-export function structuredData(page, { product, origin, repository, download }) {
+export function structuredData(page, { product, origin, repository, download, version }) {
   if (page.notFound) return '';
   const home = origin + '/';
   const url = home + page.path;
@@ -19,9 +19,9 @@ export function structuredData(page, { product, origin, repository, download }) 
     graph.push({
       '@type': 'SoftwareApplication', ...software, name: product, url: home, description: page.description,
       applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS 15, macOS 26, macOS 27',
-      softwareVersion: download.split('/').at(-2).slice(1), isAccessibleForFree: true,
+      softwareVersion: version, isAccessibleForFree: true,
       license: repository + '/blob/main/LICENSE', downloadUrl: download, sameAs: repository,
-      image: origin + '/assets/app-icon.png', screenshot: origin + '/assets/row-open.webp',
+      image: origin + '/assets/app-icon.png', screenshot: ['row-open', 'layout-preview', 'setup-example'].map(name => origin + '/assets/' + name + '.webp'),
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: localeHome + 'install/' }
     });
   } else {

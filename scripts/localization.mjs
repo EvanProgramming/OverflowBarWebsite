@@ -9,7 +9,7 @@ export const layoutWords = {
   'Hide menu bar icons': '隐藏菜单栏图标', 'MacBook notch fixes': '刘海遮挡怎么办', 'Compare menu bar managers': '菜单栏管理工具对比',
   'macOS 27 menu bar': 'macOS 27 菜单栏', 'Privacy': '隐私说明', 'License': '许可证', 'Acknowledgements': '致谢', 'Website licenses': '网站许可证', 'Website language': '网站语言',
   'OverflowBar is licensed under GPL-3.0. Its native engine includes work from': 'OverflowBar 采用 GPL-3.0 许可证，其原生引擎包含以下项目的贡献：',
-  'and': '与', 'OverflowBar. Give your menu bar a second row. A real second row open beneath the Mac menu bar.': 'OverflowBar：为菜单栏增加第二排。真实 Mac 菜单栏下方展开的第二排图标。'
+  'and': '与', 'OverflowBar setup showing five icons in a second row over a lake wallpaper.': 'OverflowBar 设置向导中的湖景壁纸和第二排的五个示例图标。'
 };
 export function translateLayout(html) {
   return html.split(/(<[^>]+>)/g).map(part => {

@@ -21,17 +21,15 @@ The real Liquid Glass UI files are copied from [bilalgursen/liquid-glass](https:
 
 ## Media
 
-The app icon comes from the official OverflowBar repository. Product media is derived from recordings provided by the project owner in this chat. Original footage is not modified or bundled with the website. The prepare-media.py script documents source paths, cut points, and crop regions for this session; the web-ready derivatives in assets/ are versioned and sufficient to rebuild the site.
+The setup and layout windows come from [OverflowBar 1.6.4](https://github.com/EvanProgramming/OverflowBar/tree/v1.6.4/docs/assets). The permission video and poster use the replay example from the same tag. The captions describe the gesture in English and Simplified Chinese.
 
-- Second-row reveal: export-1792814595309.mp4.
-- Settings and selection: export-1792813725484.mp4.
-- Original menu: authentic screen region of overflowbar-review-v4.1.mp4.
+The open, closed and tools screenshots and the silent reveal clip show the [setup sample](https://github.com/EvanProgramming/OverflowBar/blob/v1.6.4/OverflowBar/Onboarding/OnboardingView.swift) running in an isolated macOS 26 window. They use the built-in wallpaper, sample icons and native Liquid Glass. The two app menu examples come from the owner’s Amphetamine and Ollama recordings. They show the original apps’ menus. Their source footage is in the website history at `cb4148d` under `assets/feature-media/original-menu-demo.mp4` and `assets/original-menu.mp4`.
 
-Recording metadata did not establish exact app/macOS versions. No claim that the footage independently verifies a particular release is made. The installation guide reflects current release compatibility, including verified macOS 27 support in OverflowBar 1.6.0. [Installation and compatibility](https://overflowbar.top/install/#compatibility)
+The checked-in exports are sufficient for a normal build. To refresh them, capture just the 536 × 178 point setup example at 2× as `open.png`, `closed.png` and `tools-open.png`, plus a silent `native-row.mp4` in the same directory. Run `sh scripts/prepare-media.sh /path/to/tagged/OverflowBar /path/to/captures` with cwebp and FFmpeg installed. Check the caption timings and regenerate the share card with the brand script below. Keep the label, alt text and dimensions of each screenshot in sync in both languages.
 
 ## Product accuracy
 
-Review installation, permissions, troubleshooting, and release-check reports in the application repository when updating copy. Do not infer runtime compatibility from a universal build or a deployment target. Downloads go directly to the stable release's universal DMG. Local builds use the URL in `site.config.json`, while Pages resolves the latest stable release at build time and checks daily for a new disk image.
+Review installation, permissions, troubleshooting, and release-check reports in the application repository when updating copy. Do not infer runtime compatibility from a universal build or a deployment target. Downloads go directly to the stable release's universal DMG. Local builds use the URL in `site.config.json`, while Pages resolves the latest stable release at build time and checks daily for a new disk image. The download URL supplies the version used in release links, visible labels and software metadata. To test the Pages path locally, set `OVERFLOWBAR_DOWNLOAD_URL` when running `npm run build`.
 
 Application licensing and upstream notices are linked from every page. Product source: https://github.com/EvanProgramming/OverflowBar.
 
@@ -44,9 +42,6 @@ GitHub Actions builds and tests the site, then deploys `dist/` to GitHub Pages w
 Add each pair of English and Chinese pages to `scripts/pages.mjs`. Use an original title and description for each language. Update the editorial date when the page changes substantially. The sitemap, visible guide dates and structured data use this date, so avoid advancing it on routine builds. Guide pages should include a visible byline and `{{UPDATED}}`. Only specify an article image that readers can see on the page.
 
 Link each guide from the homepage and relevant instructions. Use the same fragment IDs for corresponding sections in both languages. The build localizes internal links. Run `npm test` to check sitemap coverage, metadata, translations, sections, and download URLs. Run `TEST_BROWSERS=chromium,webkit npm run test:browser` with both Playwright engines installed for responsive, accessibility and interaction checks.
-
-The layout, setup and second-row illustrations are WebP exports of the sample screens in [OverflowBar 1.6.0](https://github.com/EvanProgramming/OverflowBar/tree/v1.6.0/docs/assets). They illustrate controls only. The older feature tour includes a previous version of Settings.
-
 
 ## English and Simplified Chinese
 

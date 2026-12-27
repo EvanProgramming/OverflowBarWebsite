@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const origin = JSON.parse(readFileSync(join(root, 'site.config.json'))).origin;
 const directDownload = /^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v([\d.]+)\/OverflowBar-\1\.dmg$/;
-import { routes } from '../scripts/pages.mjs';
+import { routes, localizedPages } from '../scripts/pages.mjs';
 const read = path => existsSync(path) ? readFileSync(path, 'utf8') : '';
 
 test('each public route has complete, uniquely described HTML without JavaScript', () => {
@@ -54,6 +54,61 @@ test('all local links and assets resolve, including nested routes and crawl file
   assert.ok(existsSync(join(dist, '404.html')));
 });
 
+test('all app downloads, version labels and release notes use the same stable build in both languages', () => {
+  // Pages can override the local fallback in the build step, before this test runs.
+  const download = read(join(dist, 'llms.txt')).match(/Latest official download: (\S+)/)?.[1];
+  assert.match(download, directDownload);
+  const [, version] = download.match(directDownload);
+  const config = JSON.parse(readFileSync(join(root, 'site.config.json')));
+  assert.match(config.download, directDownload);
+  const tag = config.repository + '/releases/tag/v' + version;
+  for (const { path, source, notFound } of localizedPages) {
+    const html = read(join(dist, path, notFound ? '' : 'index.html'));
+    const links = [...html.matchAll(/(?:data-)?href="([^"]+)"/g)].map(match => match[1]);
+    const installers = links.filter(url => url.includes('/releases/download/') || url.endsWith('.dmg'));
+    assert.ok(installers.length >= 2, 'Expected navigation and footer downloads on /' + path);
+    assert.deepEqual([...new Set(installers)], [download], path);
+    const notes = links.filter(url => url.startsWith(config.repository + '/releases/tag/'));
+    if (['home', 'install'].includes(source)) {
+      assert.deepEqual(notes, [tag], path);
+      assert.ok(html.split('href="' + tag + '">')[1].split('</a>')[0].includes(version), path);
+    }
+    if (source === 'home') {
+      assert.ok(html.includes('"softwareVersion":"' + version + '"'));
+      assert.ok(html.includes('"downloadUrl":"' + download + '"'));
+    }
+  }
+});
+
+test('setup, gallery and guides use the current app windows and permission steps', () => {
+  for (const prefix of ['', 'zh/']) {
+    const page = route => read(join(dist, prefix, route, 'index.html'));
+    const home = page('');
+    const install = page('install');
+    const hide = page('guides/hide-menu-bar-icons-mac');
+    const help = page('help');
+    for (const [file, width, height, guide] of [
+      ['row-open', 1072, 356, page('guides/mac-menu-bar-overflow')],
+      ['setup-example', 1072, 892, install],
+      ['layout-preview', 1240, 964, hide]
+    ]) {
+      const src = '/assets/' + file + '.webp';
+      for (const doc of [home, guide]) {
+        const image = [...doc.matchAll(/<img [^>]+>/g)].find(([tag]) => tag.includes('src="' + src + '"'))?.[0];
+        assert.ok(image?.includes('width="' + width + '" height="' + height + '"'), src);
+        assert.match(image, /alt="[^"]+"/);
+      }
+    }
+    assert.ok(page('guides/macos-27-menu-bar').includes('/assets/second-row-redesign.webp'));
+    assert.match(install, /<video [^>]*controls[^>]*preload="none"[^>]*src="\/assets\/permission-guide.mp4"/);
+    for (const action of ['Allow Accessibility…', 'Choose Icons', 'Choose Apps', 'Later']) {
+      assert.ok(install.includes(action), action);
+    }
+    for (const action of ['Repair Access…', 'Resume OverflowBar']) assert.ok(help.includes(action), action);
+    for (const shortcut of ['⌘F', '⌘Z']) assert.ok(hide.includes(shortcut), shortcut);
+  }
+});
+
 test('installation explains material permission, signing, and compatibility limits', () => {
   const html = read(join(dist, 'install/index.html'));
   for (const text of ['Accessibility', 'Screen Recording', 'not notarized', 'macOS 27', 'Intel', 'not physically tested', 'brew tap EvanProgramming/overflowbar', 'brew install --cask EvanProgramming/overflowbar/overflowbar']) assert.ok(html.includes(text), 'Missing: ' + text);
@@ -81,9 +136,9 @@ test('media and page enhancements remain within lightweight transfer budgets', (
   assert.ok(js.length > 100, 'Missing website interactions');
   assert.ok(gzipSync(js).length < 150 * 1024, 'Glass enhancement exceeds its transfer budget');
   for (const file of [
-    'reveal.mp4', 'selection.mp4', 'original-menu.mp4',
+    'reveal.mp4', 'permission-guide.mp4',
     'film/one-more-row.mp4', 'film/one-more-row-portrait.mp4',
-    'feature-media/reveal-demo.mp4', 'feature-media/original-menu-demo.mp4'
+    'feature-media/original-menu-demo.mp4'
   ]) {
     const path = join(dist, 'assets', file);
     assert.ok(existsSync(path), 'Missing product media: ' + file);
@@ -147,7 +202,7 @@ test('GitHub Pages output uses the owned domain and excludes temporary review pa
 
 test('the LLM summary documents verified product facts and only canonical public pages', () => {
   const summary = read(join(dist, 'llms.txt'));
-  for (const fact of ['Accessibility permission is required', 'Screen Recording permission is optional', 'macOS 15, 26, and 27', 'macOS 27 support is verified', 'not notarized', 'GPL-3.0', 'Ice', 'Thaw', 'does not provide search', 'overflowbar.top']) assert.ok(summary.includes(fact), 'Missing verified LLM fact: ' + fact);
+  for (const fact of ['Accessibility permission is required', 'Screen Recording permission is optional', 'macOS 15, 26, and 27', 'macOS 27 support is verified', 'not notarized', 'GPL-3.0', 'Ice', 'Thaw', '⌘F in Menu Bar Layout', 'overflowbar.top']) assert.ok(summary.includes(fact), 'Missing verified LLM fact: ' + fact);
   for (const route of routes) assert.ok(summary.includes(origin + '/' + route), 'Missing canonical page: /' + route);
   assert.match(summary.match(/Latest official download: (\S+)/)?.[1] ?? '', directDownload);
   assert.ok(!summary.includes('profiles, or a global toggle shortcut coming soon'));
@@ -171,7 +226,7 @@ test('the guide states icon support limits and links to help and compatibility',
 
 test('the manager comparison is sourced, transparent, and accurate for OverflowBar', () => {
   const html = read(join(dist, 'guides/mac-menu-bar-managers/index.html'));
-  for (const text of ['Mac menu bar managers', 'OverflowBar team', '<table>', 'Bartender and four free alternatives', '<time datetime=', 'Bartender', 'Ice', 'Thaw', 'Hidden Bar', 'Screen Recording', 'macOS 27 support is verified', 'does not provide item search']) assert.ok(html.includes(text), 'Missing comparison fact: ' + text);
+  for (const text of ['Mac menu bar managers', 'OverflowBar team', '<table>', 'Bartender and four free alternatives', '<time datetime=', 'Bartender', 'Ice', 'Thaw', 'Hidden Bar', 'Screen Recording', 'macOS 27 support is verified', 'to search by name or status']) assert.ok(html.includes(text), 'Missing comparison fact: ' + text);
   for (const link of ['https://www.macbartender.com/', 'https://icemenubar.app/', 'https://github.com/thaw-app/Thaw', 'https://github.com/consolelabs/hidden']) assert.ok(html.includes(link), 'Missing primary product source: ' + link);
   assert.match(html, /rel="canonical" href="https:\/\/overflowbar\.top\/guides\/mac-menu-bar-managers\/"/);
   assert.ok(read(join(dist, 'sitemap.xml')).includes('https://overflowbar.top/guides/mac-menu-bar-managers/'));
@@ -181,7 +236,7 @@ test('both homepages prerender the product preview, download and FAQ', () => {
   for (const route of ['', 'zh/']) {
     const html = read(join(dist, route, 'index.html'));
     assert.match(html, /data-glass="preview"/);
-    for (const video of ['selection.mp4', 'feature-media/reveal-demo.mp4', 'feature-media/original-menu-demo.mp4']) {
+    for (const video of ['permission-guide.mp4', 'reveal.mp4', 'feature-media/original-menu-demo.mp4']) {
       assert.ok(html.includes(`href="/assets/${video}"`), `Missing fallback link to ${video}`);
     }
     assert.match(html, /data-glass="faq"[\s\S]+?<details>/);

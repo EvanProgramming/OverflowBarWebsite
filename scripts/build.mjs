@@ -11,9 +11,11 @@ const root = resolve(import.meta.dirname, '..');
 const config = JSON.parse(readFileSync(join(root, 'site.config.json'), 'utf8'));
 if (!/^https:\/\/[^/]+$/.test(config.origin)) throw new Error('Set the actual HTTPS Site origin in site.config.json');
 config.download = process.env.OVERFLOWBAR_DOWNLOAD_URL ?? config.download;
-if (!/^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v([\d.]+)\/OverflowBar-\1\.dmg$/.test(config.download)) {
+const release = config.download.match(/^https:\/\/github\.com\/EvanProgramming\/OverflowBar\/releases\/download\/v(\d+\.\d+\.\d+)\/OverflowBar-\1\.dmg$/);
+if (!release) {
   throw new Error('Set the official stable OverflowBar DMG URL');
 }
+config.version = release[1];
 if (!/^[a-f0-9]{32}$/.test(config.indexNowKey)) throw new Error('Set a 32-character lowercase hexadecimal IndexNow key in site.config.json');
 const output = join(root, 'dist');
 rmSync(output, { recursive: true, force: true });
@@ -93,6 +95,7 @@ for (const page of localizedPages) {
     CONTENT: readFileSync(join(root, 'src', chinese ? 'zh' : '', page.source + '.html'), 'utf8'),
     TITLE: page.title.replaceAll('&', '&amp;'), DESCRIPTION: page.description.replaceAll('&', '&amp;'),
     CANONICAL: url, ORIGIN: config.origin, DOWNLOAD: config.download, REPOSITORY: config.repository,
+    VERSION: config.version, RELEASE: config.repository + '/releases/tag/v' + config.version,
     ROBOTS: page.notFound ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     BODY_CLASS: page.source === 'home' ? 'home-page' : 'document-page',
     PRELOAD: page.source === 'home' ? filmPreload : '', SCHEMA: structuredData(page, config),

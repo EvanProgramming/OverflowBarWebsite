@@ -110,10 +110,11 @@ function ProductPreview({ copy }: { copy: Copy }) {
         <div className="preview-top">
           <h2 id="preview-title">{copy.preview}</h2>
         </div>
-        <div className={`preview-media${frame === 'menu' ? ' preview-media-menu' : ''}`}>
-          <img src={`/assets/${current.image}`} alt={current.alt} width={1440} height={640}
-            loading="lazy" hidden={showVideo} />
-          <video ref={videoRef} preload="none" muted playsInline width={1440} height={640}
+        <div className="preview-media">
+          <a className="shot-link" href={`/assets/${current.image}`} hidden={showVideo}>
+            <img src={`/assets/${current.image}`} alt={current.alt} width={1072} height={356} loading="lazy" />
+          </a>
+          <video ref={videoRef} preload="none" muted playsInline width={1072} height={356}
             hidden={!showVideo} aria-label={copy.video}
             onPlaying={() => {
               if (videoRef.current?.hasAttribute('src')) {
@@ -153,31 +154,38 @@ type MediaFile = { file: string; width: number; height: number };
 
 const featureMedia = {
   choose: {
-    video: { file: 'selection.mp4', width: 1120, height: 788 },
+    video: { file: 'permission-guide.mp4', width: 896, height: 576 },
     photos: [
-      { file: 'selection.webp', width: 1120, height: 788 },
-      { file: 'feature-media/selected-icons.webp', width: 1100, height: 796 }
+      { file: 'layout-preview.webp', width: 1240, height: 964 },
+      { file: 'setup-example.webp', width: 1072, height: 892 },
+      { file: 'permission-guide.webp', width: 896, height: 576 }
     ]
   },
   reveal: {
-    video: { file: 'feature-media/reveal-demo.mp4', width: 820, height: 204 },
+    video: { file: 'reveal.mp4', width: 1072, height: 356 },
     photos: [
-      { file: 'feature-media/row-open.webp', width: 820, height: 204 },
-      { file: 'feature-media/row-closed.webp', width: 820, height: 204 }
+      { file: 'row-open.webp', width: 1072, height: 356 },
+      { file: 'row-closed.webp', width: 1072, height: 356 }
     ]
   },
   menus: {
-    video: { file: 'feature-media/original-menu-demo.mp4', width: 740, height: 560 },
+    video: { file: 'feature-media/original-menu-demo.mp4', width: 740, height: 494 },
     photos: [
-      { file: 'feature-media/native-menu.webp', width: 740, height: 560 },
-      { file: 'feature-media/choose-app.webp', width: 740, height: 206 },
-      { file: 'original-menu.webp', width: 1280, height: 454 }
+      { file: 'feature-media/native-menu.webp', width: 650, height: 456 },
+      { file: 'original-menu.webp', width: 552, height: 390 }
     ]
   }
 };
 
+function videoLabel(feature: Feature, copy: Copy) {
+  return feature.key === 'choose' ? copy.featureMedia.permissions : copy.featureMedia.play;
+}
+
 function FeaturePhoto({ photo, alt }: { photo: MediaFile; alt: string }) {
-  return <img src={`/assets/${photo.file}`} alt={alt} width={photo.width} height={photo.height} loading="lazy" />;
+  const src = `/assets/${photo.file}`;
+  return <a className="shot-link" href={src}>
+    <img src={src} alt={alt} width={photo.width} height={photo.height} loading="lazy" />
+  </a>;
 }
 
 function FeatureGallery({ feature, copy, active }: { feature: Feature; copy: Copy; active: boolean }) {
@@ -202,9 +210,11 @@ function FeatureGallery({ feature, copy, active }: { feature: Feature; copy: Cop
     <figure className={`feature-image feature-image--${feature.key}`}>
       {active && watching ? (
         <video src={`/assets/${video.file}`} width={video.width} height={video.height}
-          aria-label={`${label.play} — ${feature.title}`}
+          aria-label={`${videoLabel(feature, copy)} — ${feature.title}`}
           autoPlay controls muted playsInline preload="none"
-          onError={() => { setWatching(false); setFailed(true); }} />
+          onError={() => { setWatching(false); setFailed(true); }}>
+          {feature.key === 'choose' && <track kind="captions" src={label.track} srcLang={label.language} default={label.language === 'zh-CN'} />}
+        </video>
       ) : (
         <FeaturePhoto photo={photos[index]} alt={feature.screenshots[index].alt} />
       )}
@@ -217,7 +227,7 @@ function FeatureGallery({ feature, copy, active }: { feature: Feature; copy: Cop
         setWatching(!watching);
       }}>
         {!watching && <span aria-hidden="true" className="play-mark" />}
-        {watching ? label.back : label.play}
+        {watching ? label.back : videoLabel(feature, copy)}
       </GlassButton>
     </div>
     {failed && <p className="feature-media-status" role="status">{copy.unavailable}</p>}
@@ -267,7 +277,7 @@ function FeatureTour({ copy }: { copy: Copy }) {
                 <figcaption>{label}</figcaption>
               </figure>
             ))}
-            <a href={`/assets/${video.file}`}>{copy.featureMedia.play}</a>
+            <a href={`/assets/${video.file}`}>{videoLabel(feature, copy)}</a>
           </article>;
         })}
       </div>

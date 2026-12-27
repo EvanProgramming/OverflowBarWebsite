@@ -6,7 +6,8 @@
 
 - Move supported icons into Second Row in Menu Bar Layout and click Apply. Click the OverflowBar symbol to open the row.
 - It does not manage every icon obscured by a MacBook notch. Protected controls and items without a safe, stable identity are excluded.
-- It does not provide search, saved visibility profiles, or a global toggle shortcut.
+- Press ⌘F in Menu Bar Layout to search by name or status. The editor supports undo and saves unfinished drafts. OverflowBar does not offer multiple layout profiles or a global toggle shortcut.
+- If access stops working after an update, use Repair Access when offered and approve the current copy in macOS.
 
 ## Compatibility and permissions
 
