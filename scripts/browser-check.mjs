@@ -219,11 +219,13 @@ async function verify(browser, name, origin) {
     value: { writeText: async text => { window.testCopiedCommands = text; } }
   }));
   await page.goto(`${origin}/zh/install/?lang=zh#homebrew`);
+  await verifyPermissionCaptions(page, 'zh-CN');
   await page.getByRole('button', { name: '复制命令' }).click();
   await page.getByText('两条命令已复制。').waitFor();
   assert.match(await page.evaluate(() => window.testCopiedCommands), /brew tap[\s\S]+brew install --cask/);
   await page.getByRole('link', { name: 'EN', exact: true }).click();
   await page.waitForURL('**/install/#homebrew');
+  await verifyPermissionCaptions(page, 'en');
   await page.goto(origin + '/guides/macos-27-menu-bar/?ref=guide');
   await page.locator('.document-toc a[href="#restore"]').click();
   await page.getByRole('link', { name: '中文', exact: true }).click();
@@ -330,6 +332,22 @@ async function verify(browser, name, origin) {
     }
   }
   console.log(`${name}: ${publicPages.length} routes at four widths, both 404s, downloads, keyboard, video, feature accordion, FAQ, locale switching, copy, Axe, and fallbacks passed.`);
+}
+
+async function verifyPermissionCaptions(page, language) {
+  const demo = page.locator('.permission-demo video');
+  await demo.scrollIntoViewIfNeeded();
+  await demo.evaluate(async video => {
+    video.textTracks[0].mode = 'showing';
+    await video.play();
+  });
+  await page.waitForFunction(() => document.querySelector('.permission-demo track').readyState === 2);
+  const track = await demo.evaluate(video => {
+    video.pause();
+    const captions = video.textTracks[0];
+    return { language: captions.language, cues: captions.cues.length };
+  });
+  assert.deepEqual(track, { language, cues: 2 }, 'Both permission steps have captions in the page language');
 }
 
 async function verifyFeatureVideo(page, panel, file, name = 'Play feature video') {

@@ -64,10 +64,18 @@ test('all app downloads, version labels and release notes use the same stable bu
   const tag = config.repository + '/releases/tag/v' + version;
   for (const { path, source, notFound } of localizedPages) {
     const html = read(join(dist, path, notFound ? '' : 'index.html'));
-    const links = [...html.matchAll(/(?:data-)?href="([^"]+)"/g)].map(match => match[1]);
-    const installers = links.filter(url => url.includes('/releases/download/') || url.endsWith('.dmg'));
-    assert.ok(installers.length >= 2, 'Expected navigation and footer downloads on /' + path);
-    assert.deepEqual([...new Set(installers)], [download], path);
+    const links = [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(match => match[1]);
+    const installers = [...html.matchAll(/<a\b[^>]*\sdownload(?=[\s=>])[^>]*>/g)]
+      .map(([tag]) => tag.match(/\shref="([^"]+)"/)?.[1])
+      .filter(url => !url?.startsWith('/assets/christmas/'));
+    const controls = [...html.matchAll(/<span\b[^>]*data-glass="(?:navdownload|download)"[^>]*>/g)]
+      .map(([tag]) => tag.match(/data-href="([^"]+)"/)?.[1]);
+    assert.ok(controls.length > 0, 'Missing download control on /' + path);
+    assert.ok(installers.length >= controls.length + 1, 'Missing a direct fallback or footer link on /' + path);
+    for (const url of [...installers, ...controls]) assert.equal(url, download, path);
+    for (const url of links.filter(url => url.includes('/releases/download/') || url.endsWith('.dmg'))) {
+      assert.equal(url, download, path);
+    }
     const notes = links.filter(url => url.startsWith(config.repository + '/releases/tag/'));
     if (['home', 'install'].includes(source)) {
       assert.deepEqual(notes, [tag], path);
@@ -101,6 +109,10 @@ test('setup, gallery and guides use the current app windows and permission steps
     }
     assert.ok(page('guides/macos-27-menu-bar').includes('/assets/second-row-redesign.webp'));
     assert.match(install, /<video [^>]*controls[^>]*preload="none"[^>]*src="\/assets\/permission-guide.mp4"/);
+    const captions = '/assets/permission-guide.' + (prefix ? 'zh' : 'en') + '.vtt';
+    const language = prefix ? 'zh-CN' : 'en';
+    assert.ok(install.includes('kind="captions" src="' + captions + '" srclang="' + language + '"'));
+    assert.match(read(join(dist, captions)), /^WEBVTT\s/);
     for (const action of ['Allow Accessibility…', 'Choose Icons', 'Choose Apps', 'Later']) {
       assert.ok(install.includes(action), action);
     }
